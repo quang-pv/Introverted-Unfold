@@ -120,3 +120,42 @@ button.google { color: var(--fg); display: flex; align-items: center; justify-co
 
 /* Màu chủ đạo mặc định của thẻ; trang hoặc thẻ đặt --hc riêng để đổi */
 :root { --hc: var(--accent); }
+
+/* ===== Mobile-first cho thẻ và ô số liệu ===== */
+.hk-card { padding: 14px 12px 12px; }
+.stats-tiles { gap: 8px; }
+.stats-tile { padding: 12px; min-width: 0; }
+.stats-tile b { font-size: clamp(1.2rem, 6vw, 1.5rem); }
+.stats-tile span { line-height: 1.3; }
+.hk-stats span { font-size: 0.7rem; min-width: 0; }
+.hk-stats b { font-size: 1.1rem; }
+@media (min-width: 390px) {
+  .hk-card { padding: 16px 16px 14px; }
+}
+
+/* Ô chọn giờ/ngày trên iOS: bỏ kiểu mặc định của hệ điều hành để không lệch, không phình bề ngang */
+input[type='time'], input[type='date'] {
+  -webkit-appearance: none; appearance: none; display: block; width: 100%; min-width: 0; box-sizing: border-box;
+  background: var(--surface);
+}
+input[type='time']::-webkit-date-and-time-value, input[type='date']::-webkit-date-and-time-value { text-align: center; }
+.link.danger, .link.sleep-delete { color: var(--danger); }
+
+/* Khám phá, mobile-first: màn hẹp mỗi tính năng một hàng (biểu tượng trái, chữ phải); từ 360px chia 2 cột */
+.feature-grid { grid-template-columns: 1fr; gap: 10px; }
+.feature-grid .feature-tile {
+  display: grid; grid-template-columns: 44px 1fr; grid-template-rows: auto 1fr; column-gap: 12px; row-gap: 2px;
+  align-items: start; min-height: 0; padding: 12px 14px;
+}
+.feature-grid .feature-icon { grid-row: 1 / 3; font-size: 1.9rem; align-self: center; text-align: center; }
+.feature-grid .feature-title, .feature-grid .feature-desc { grid-column: 2; min-width: 0; }
+.feature-grid .feature-hidden-tag { position: static; grid-column: 2; justify-self: start; order: -1; margin-bottom: 2px; }
+@media (min-width: 360px) {
+  .feature-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .feature-grid .feature-tile { display: flex; flex-direction: column; gap: 4px; min-height: 132px; padding: 14px; }
+  .feature-grid .feature-icon { font-size: 2rem; text-align: left; align-self: auto; }
+  .feature-grid .feature-hidden-tag { position: absolute; margin: 0; }
+}
+
+/* Nút chọn (Segmented) không gãy dòng trên màn hẹp */
+.segmented .seg { white-space: nowrap; font-size: clamp(0.8rem, 3.9vw, 0.95rem); min-width: 0; overflow: hidden; text-overflow: ellipsis; }

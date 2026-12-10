@@ -64,7 +64,8 @@ h3 { margin: 26px 0 10px; font-size: 1.1rem; font-weight: 700; }
 h4 { margin: 0 0 6px; }
 
 /* --- Ô nhập: 16px để iPhone không tự phóng to --- */
-input[type='text'], input:not([type]), input[type='search'] {
+input[type='text'], input:not([type]), input[type='search'], input[type='time'], input[type='date'],
+input[type='number'], input[type='tel'], input[type='url'], input[type='password'] {
   width: 100%;
   min-height: 48px;
   padding: 12px 14px;

@@ -84,3 +84,26 @@
 .loader-label { font-size: 0.85rem; font-weight: 600; color: var(--muted); }
 @keyframes loader-bounce { 0%, 80%, 100% { transform: translateY(0); opacity: 0.5; } 40% { transform: translateY(-10px); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .loader-dots i { animation-duration: 2.4s; } }
+
+/* ===== Mobile-first: điện thoại hẹp (320–390px) là chuẩn, màn rộng chỉ thêm chỗ ===== */
+.topbar { padding-left: 16px; padding-right: 16px; gap: 10px; }
+.topbar-title { font-size: clamp(1.1rem, 5.2vw, 1.3rem); gap: 8px; flex: 1; }
+.topbar-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.topbar-short { display: none; }
+@media (max-width: 389px) {
+  .topbar-long:has(+ .topbar-short) { display: none; }
+  .topbar-short { display: inline; }
+}
+.topbar-icon { flex: 0 0 auto; }
+
+/* Thanh dưới 5 mục: chữ và biểu tượng co theo bề ngang màn hình, không bao giờ tràn */
+.tabs { padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); transition: transform 0.2s ease; }
+.tab { margin: 0 1px; gap: 2px; padding: 0 2px; border-radius: 14px; }
+.tab-icon { font-size: clamp(1.25rem, 6vw, 1.5rem); }
+.tab-label { font-size: clamp(0.62rem, 2.9vw, 0.74rem); max-width: 100%; overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.01em; }
+.tab.on .tab-icon { transform: translateY(-1px) scale(1.08); }
+@media (max-width: 359px) {
+  :root { --nav-h: 58px; }
+}
+/* Bàn phím đang mở: giấu thanh dưới */
+body.kb-open .tabs { transform: translateY(110%); }

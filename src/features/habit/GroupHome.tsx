@@ -173,9 +173,9 @@ export default function GroupHome({ group, role, me, onBack, onChanged, onLeft }
         onCheck={() => doCheckIn()}
       >
         <div className="hk-stats">
-          <span><b>{me_?.current_streak ?? 0}</b> chuỗi hiện tại</span>
-          <span><b>{me_?.best_streak ?? 0}</b> dài nhất</span>
-          <span><b>{monthCount}</b> ngày tháng này</span>
+          <span><b>{me_?.current_streak ?? 0}</b> ngày liền</span>
+          <span><b>{me_?.best_streak ?? 0}</b> kỷ lục</span>
+          <span><b>{monthCount}</b> tháng này</span>
         </div>
         {!doneToday && noteOpen && (
           <input

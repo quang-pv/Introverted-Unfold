@@ -13,7 +13,7 @@
 .sleep-times { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .sleep-times label { display: flex; flex-direction: column; gap: 6px; font-weight: 700; font-size: 0.85rem; color: var(--muted); }
 .sleep-times input {
-  margin: 0; font-size: 1.5rem; font-weight: 800; text-align: center; color: var(--fg);
+  margin: 0; font-size: clamp(1.2rem, 6.4vw, 1.5rem); font-weight: 800; text-align: center; color: var(--fg);
   padding: 10px 6px; border-radius: 14px; min-height: 56px;
 }
 .sleep-calc { margin: 0; text-align: center; color: var(--muted); }

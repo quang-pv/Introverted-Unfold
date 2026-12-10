@@ -104,8 +104,8 @@ export default function StatsPage() {
       <div className="stats-tiles">
         <Tile value={`${sum.weekDone}/${sum.weekPossible}`} label="Lượt tuần này" />
         <Tile value={`${Math.round(sum.monthRate * 100)}%`} label="Hoàn thành tháng này" />
-        <Tile value={`${sum.bestStreak}`} label="Chuỗi dài nhất (ngày)" />
-        <Tile value={`${sum.perfectDays}`} label={`Ngày làm đủ (${WEEKS} tuần)`} />
+        <Tile value={`${sum.bestStreak}`} label="Kỷ lục chuỗi ngày" />
+        <Tile value={`${sum.perfectDays}`} label="Ngày làm đủ hết" />
       </div>
 
       <h3 className="sec-title">Tất cả thói quen · {WEEKS} tuần</h3>
@@ -204,7 +204,7 @@ function Ring({ value }: { value: number }) {
         cx="32" cy="32" r={r} fill="none" stroke="var(--hc)" strokeWidth="8" strokeLinecap="round"
         strokeDasharray={c} strokeDashoffset={c * (1 - value)} transform="rotate(-90 32 32)"
       />
-      <text x="32" y="37" textAnchor="middle" fontSize="15" fontWeight="800" fill="currentColor">{Math.round(value * 100)}%</text>
+      <text x="32" y="36.5" textAnchor="middle" fontSize="13" fontWeight="800" fill="currentColor">{Math.round(value * 100)}%</text>
     </svg>
   )
 }

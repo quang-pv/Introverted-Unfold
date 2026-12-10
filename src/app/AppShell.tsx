@@ -37,10 +37,29 @@ export default function AppShell() {
     window.scrollTo({ top: 0 })
   }, [pathname])
 
+  // Khi bàn phím điện thoại bật lên (đang gõ vào ô nhập), ẩn thanh điều hướng dưới để nó không nổi lên che nội dung
+  useEffect(() => {
+    const typing = (el: EventTarget | null) =>
+      el instanceof HTMLElement &&
+      (el.tagName === 'TEXTAREA' || el.isContentEditable ||
+        (el.tagName === 'INPUT' && !['checkbox', 'radio', 'button', 'submit', 'range', 'file'].includes((el as HTMLInputElement).type)))
+    const onIn = (e: FocusEvent) => document.body.classList.toggle('kb-open', typing(e.target))
+    const onOut = () => setTimeout(() => document.body.classList.toggle('kb-open', typing(document.activeElement)), 50)
+    document.addEventListener('focusin', onIn)
+    document.addEventListener('focusout', onOut)
+    return () => {
+      document.removeEventListener('focusin', onIn)
+      document.removeEventListener('focusout', onOut)
+      document.body.classList.remove('kb-open')
+    }
+  }, [])
+
   const feature = currentFeature(pathname)
   const isExplore = pathname === '/explore'
   const isHome = feature?.id === 'today'
   const title = isExplore ? 'Khám phá' : isHome ? APP_NAME : feature?.title ?? ''
+  // Màn hình hẹp dùng tên ngắn (cùng tên trên thanh dưới) để tiêu đề không bị nút tài khoản che
+  const shortTitle = isExplore || isHome ? title : feature?.short ?? title
   const icon = isExplore ? '✨' : isHome ? <img src="/icons/heart.png" alt="" className="topbar-logo" /> : feature?.icon
 
   return (
@@ -50,7 +69,8 @@ export default function AppShell() {
       <header className="topbar">
         <h1 className="topbar-title">
           <span className="topbar-icon" aria-hidden="true">{icon}</span>
-          {title}
+          <span className="topbar-text topbar-long">{title}</span>
+          {shortTitle !== title && <span className="topbar-text topbar-short" aria-hidden="true">{shortTitle}</span>}
         </h1>
         {feature?.id !== 'account' && (
           <button className="avatar-btn" onClick={() => navigate('/account')} aria-label="Tài khoản">
