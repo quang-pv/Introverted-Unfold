@@ -16,7 +16,8 @@
     { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
-    { "name": "Chơi cùng nhóm", "url": "/?tab=group", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
-    { "name": "Sổ người", "url": "/?tab=people", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
+    { "name": "Chơi cùng nhóm", "url": "/games", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Thói quen", "url": "/habit", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Sổ người", "url": "/people", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
   ]
 }

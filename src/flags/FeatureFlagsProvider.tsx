@@ -1,0 +1,36 @@
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { FEATURES } from '@/app/features'
+import { useAuth } from '@/auth/context'
+import { cachedFeatures, fetchMyFeatures } from './api'
+import { FeatureFlagsContext, type FeatureFlags } from './context'
+import { isVisible, navFeatures, type FlagMap } from './resolve'
+
+// Tải cờ tính năng mỗi khi đổi người đăng nhập (khách dùng cài đặt chung).
+export default function FeatureFlagsProvider({ children }: { children: ReactNode }) {
+  const { available, session, isAdmin } = useAuth()
+  const [flags, setFlags] = useState<FlagMap>(cachedFeatures)
+  const userId = session?.user.id ?? null
+
+  const reload = useCallback(async () => {
+    if (!available) return
+    try {
+      setFlags(await fetchMyFeatures())
+    } catch {
+      // Mất mạng hoặc máy chủ chưa có bảng cờ: giữ cờ đã lưu
+    }
+  }, [available])
+
+  useEffect(() => {
+    if (session === undefined) return // đang kiểm tra phiên đăng nhập
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- tải cờ từ máy chủ
+    reload()
+  }, [reload, session, userId])
+
+  const value = useMemo<FeatureFlags>(() => {
+    const visible = FEATURES.filter((f) => isVisible(f, flags, isAdmin))
+    const ids = new Set(visible.map((f) => f.id))
+    return { flags, isOn: (id) => ids.has(id), visible, nav: navFeatures(FEATURES, flags, isAdmin), reload }
+  }, [flags, isAdmin, reload])
+
+  return <FeatureFlagsContext.Provider value={value}>{children}</FeatureFlagsContext.Provider>
+}

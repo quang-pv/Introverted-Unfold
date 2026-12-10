@@ -1,0 +1,5 @@
+/* Điểm vào của CSS dùng chung. CSS riêng của từng tính năng nằm cạnh tính năng đó
+   (ví dụ src/features/habit/habit.css) và chỉ tải khi mở tính năng. */
+@import './base.css';
+@import './shell.css';
+@import './components.css';

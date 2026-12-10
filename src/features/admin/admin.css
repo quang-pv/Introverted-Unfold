@@ -1,0 +1,17 @@
+/* Quản trị */
+.admin-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.admin-row {
+  display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
+  padding: 12px 14px; border-radius: 16px; font-weight: 400;
+  background: var(--surface); color: var(--fg); border: 2px solid var(--line); box-shadow: 0 3px 0 var(--line);
+}
+.admin-row.column { flex-direction: column; align-items: stretch; gap: 6px; }
+.admin-row.column .segmented { margin: 0; }
+button.admin-row:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--line); }
+.admin-icon { font-size: 1.7rem; flex-shrink: 0; }
+.admin-icon.small { font-size: 1.2rem; }
+.admin-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.admin-main .muted { overflow: hidden; text-overflow: ellipsis; }
+.admin-note { font-size: 0.78rem; font-weight: 700; color: var(--purple-dark); }
+.admin-title { display: flex; align-items: center; gap: 6px; }
+.chev { font-size: 1.5rem; color: var(--muted); }

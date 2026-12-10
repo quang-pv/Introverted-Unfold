@@ -1,0 +1,61 @@
+/* Thành phần dùng chung: ô tính năng (Khám phá), công tắc, nút chọn nhóm, đăng nhập, hồ sơ */
+
+/* --- Ô tính năng --- */
+.feature-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.feature-tile {
+  --c: var(--accent); --c-dark: var(--accent-dark);
+  display: flex; flex-direction: column; gap: 4px; min-height: 132px; padding: 14px;
+  border-radius: 20px; color: #fff; text-decoration: none;
+  background: linear-gradient(150deg, var(--c), color-mix(in srgb, var(--c) 70%, #fff));
+  box-shadow: 0 5px 0 var(--c-dark); transition: transform 0.06s, box-shadow 0.06s;
+}
+.feature-tile:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--c-dark); }
+.feature-tile.wide { min-height: 0; margin: 16px 0; }
+.feature-icon { font-size: 2rem; line-height: 1.1; }
+.feature-title { font-weight: 800; font-size: 1.02rem; line-height: 1.25; }
+.feature-desc { font-size: 0.82rem; opacity: 0.95; line-height: 1.35; }
+.tone-green { --c: #2f9e72; --c-dark: var(--accent-dark); }
+.tone-orange { --c: #f08a3c; --c-dark: #c76a22; }
+.tone-purple { --c: var(--purple); --c-dark: var(--purple-dark); }
+.tone-blue { --c: var(--blue); --c-dark: var(--blue-dark); }
+.tone-pink { --c: var(--pink); --c-dark: var(--pink-dark); }
+.tone-gray { --c: #6b6880; --c-dark: #4f4c63; }
+
+/* --- Công tắc --- */
+button.switch {
+  position: relative; flex-shrink: 0; width: 56px; min-height: 32px; height: 32px; padding: 0;
+  border-radius: 999px; background: #d8d2c6; box-shadow: none; transition: background 0.15s;
+}
+button.switch:active { transform: none; }
+.switch-knob {
+  position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%;
+  background: #fff; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2); transition: transform 0.15s;
+}
+button.switch.on { background: var(--accent); }
+button.switch.on .switch-knob { transform: translateX(24px); }
+
+/* --- Nút chọn một trong nhiều --- */
+.segmented { display: flex; gap: 4px; padding: 4px; margin: 4px 0 12px; background: #efe9de; border-radius: 14px; }
+button.seg {
+  flex: 1; min-height: 40px; padding: 6px 8px; font-size: 0.88rem; font-weight: 700;
+  background: none; color: var(--muted); box-shadow: none; border-radius: 10px;
+}
+button.seg:active { transform: none; }
+button.seg.on { background: var(--surface); color: var(--fg); box-shadow: 0 2px 0 var(--line); }
+
+/* --- Đăng nhập --- */
+.signin .intro p { margin: 6px 0; }
+.otp { text-align: center; font-size: 28px !important; letter-spacing: 10px; font-weight: 800; }
+button.google { color: var(--fg); display: flex; align-items: center; justify-content: center; gap: 10px; }
+.google-logo { width: 22px; height: 22px; }
+.dev-login { border-style: dashed; margin-top: 28px; }
+
+/* --- Hồ sơ --- */
+.profile-head { display: flex; align-items: center; gap: 14px; margin: 4px 0 12px; }
+.profile-head p { margin: 0; }
+.profile-avatar {
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  width: 64px; height: 64px; border-radius: 50%; font-size: 2.2rem;
+  background: var(--gold-bg); border: 3px solid var(--gold);
+}
+.profile-name { font-size: 1.25rem; font-weight: 800; }

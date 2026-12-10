@@ -25,12 +25,12 @@ service worker không chạy trên đó.
 Dữ liệu nằm trong trình duyệt của từng máy (IndexedDB). Mỗi điện thoại có dữ liệu riêng.
 
 ## Thói quen cùng nhóm (cần Supabase)
-Tab 🔥 Thói quen là phần duy nhất cần mạng và đăng nhập: cả nhóm điểm danh một thói quen chung mỗi ngày,
+Tính năng 🔥 Thói quen là phần cần mạng và đăng nhập: cả nhóm điểm danh một thói quen chung mỗi ngày,
 có bảng xếp hạng theo tháng, chuỗi ngày và quỹ cam kết (app chỉ ghi sổ, không giữ tiền).
 
 Cài đặt một lần (đăng nhập chỉ bằng Google, không cần gửi email):
 1. Tạo project miễn phí trên supabase.com (vùng Singapore).
-2. SQL Editor → dán và chạy toàn bộ `supabase/migrations/20261210000000_habit.sql`.
+2. SQL Editor → lần lượt dán và chạy từng file trong `supabase/migrations/` (theo thứ tự tên file).
 3. Authentication → URL Configuration: Site URL `https://noi-chuyen.vercel.app`,
    Redirect URLs thêm `https://noi-chuyen.vercel.app/**`.
 4. Google Cloud Console: tạo OAuth client (Web application), redirect URI
@@ -39,6 +39,13 @@ Cài đặt một lần (đăng nhập chỉ bằng Google, không cần gửi e
 6. Thêm `VITE_SUPABASE_URL` và `VITE_SUPABASE_ANON_KEY` (Project URL và publishable/anon key) vào
    Vercel → Settings → Environment Variables, rồi `npm run deploy`.
    `.env.development.local` trỏ vào Supabase chạy trên máy, chỉ dùng khi `npm run dev`.
+
+Chỉ định quản trị viên (sau khi người đó đăng nhập app một lần), chạy trong SQL Editor:
+
+    update public.profiles set is_admin = true
+    where id = (select id from auth.users where email = 'email-cua-ban@gmail.com');
+
+Quản trị viên thấy mục 🛡️ Quản trị trong Tài khoản / Khám phá để ẩn/hiện tính năng cho mọi người hoặc từng người.
 
 Chạy thử Supabase ngay trên máy (cần Docker): `npx supabase start`. Khi `npm run dev`, màn đăng nhập có thêm ô
 nhận mã email để thử (mã xem ở http://127.0.0.1:54324); bản build thật chỉ có nút Google.
@@ -49,15 +56,7 @@ Luật chính (đặt trong SQL, máy khách không lách được):
 - Quỹ: "Góp khi làm" (mỗi lượt điểm danh) hoặc "Góp khi lỡ" (mỗi ngày bỏ lỡ), có mức trần tháng. Số tiền luôn tính lại từ lượt điểm danh.
 
 ## Cấu trúc
-- public/manifest.webmanifest, public/sw.js, public/icons/: phần PWA
-- src/progress.ts: XP, cấp, chuỗi tuần, huy hiệu, thử thách hằng ngày
-- src/screens/Today.tsx: màn Hôm nay
-- src/seed.ts: 40 câu hỏi, 8 quy tắc, câu hỏi nối tiếp (sửa theo giọng của bạn ở đây)
-- src/db.ts: cơ sở dữ liệu Dexie
-- src/groupDeck.ts: bộ thẻ cho trò Thẻ trò chuyện, 3 mức từ nhẹ đến sâu
-- src/games/: các trò nhóm (Thẻ trò chuyện, Ai dễ… nhất, Bạn chọn bên nào, Đồng điệu, Ai là gián điệp, Thang đo); nội dung câu hỏi và cặp từ ở src/games/data.ts
-- src/habit/, src/screens/Habit.tsx, supabase/: tính năng Thói quen cùng nhóm
-- src/screens/: Sổ người (kèm màn Chuẩn bị gặp), Nhóm, Câu hỏi, Quy tắc
+Xem [ARCHITECTURE.md](ARCHITECTURE.md): thư mục, quy tắc phụ thuộc, cách thêm một tính năng, cách ẩn/hiện tính năng.
 
 ## Bước tiếp theo
 Ghi nhanh sau buổi gặp, xuất/nhập JSON (để sao lưu và chuyển máy).
