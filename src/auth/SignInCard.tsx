@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { errText, sb } from '@/lib/supabase'
+import { APP_NAME, APP_TAGLINE } from '@/app/brand'
 import { signInWithGoogle } from './api'
 
 // Thẻ đăng nhập dùng chung: tính năng nào cần tài khoản thì hiện thẻ này.
@@ -22,7 +23,7 @@ export default function SignInCard({ children }: { children?: ReactNode }) {
 
   return (
     <div className="signin">
-      {children}
+      {children ?? <img className="signin-logo" src="/logo.jpg" alt={`${APP_NAME}: ${APP_TAGLINE}`} />}
       <button className="big light google" disabled={busy} onClick={google}>
         <GoogleLogo /> {busy ? 'Đang mở Google…' : 'Đăng nhập với Google'}
       </button>

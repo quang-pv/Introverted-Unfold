@@ -5,6 +5,7 @@ import { signOut, updateProfile, type Profile } from '@/auth/api'
 import { useAuth } from '@/auth/context'
 import SignInCard from '@/auth/SignInCard'
 import { errText } from '@/lib/supabase'
+import { APP_NAME, APP_TAGLINE } from '@/app/brand'
 
 const AVATARS = ['🙂', '😎', '🐱', '🐶', '🦊', '🐼', '🐸', '🦁', '🐯', '🐧', '🌻', '⚡']
 
@@ -23,8 +24,9 @@ export default function AccountPage() {
   if (!session) {
     return (
       <SignInCard>
+        <img className="signin-logo" src="/logo.jpg" alt={`${APP_NAME}: ${APP_TAGLINE}`} />
         <div className="card intro">
-          <p>Bạn đang dùng ở chế độ khách: mọi tính năng luyện tập vẫn chạy và dữ liệu nằm trên máy này.</p>
+          <p>Bạn đang dùng ở chế độ khách: trò chơi nhóm vẫn chơi được ngay, không cần tài khoản.</p>
           <p>Đăng nhập để tham gia <b>Thói quen cùng nhóm</b> với bạn bè.</p>
         </div>
       </SignInCard>

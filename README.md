@@ -1,4 +1,4 @@
-# Nói chuyện
+# Introverted Unfold
 
 Ứng dụng cá nhân giúp chuẩn bị và nhớ các cuộc trò chuyện. Không dùng AI, dữ liệu lưu trên máy (IndexedDB).
 
@@ -31,8 +31,8 @@ có bảng xếp hạng theo tháng, chuỗi ngày và quỹ cam kết (app ch�
 Cài đặt một lần (đăng nhập chỉ bằng Google, không cần gửi email):
 1. Tạo project miễn phí trên supabase.com (vùng Singapore).
 2. SQL Editor → lần lượt dán và chạy từng file trong `supabase/migrations/` (theo thứ tự tên file).
-3. Authentication → URL Configuration: Site URL `https://noi-chuyen.vercel.app`,
-   Redirect URLs thêm `https://noi-chuyen.vercel.app/**`.
+3. Authentication → URL Configuration: Site URL `https://introverted-unfold.vercel.app`,
+   Redirect URLs thêm `https://introverted-unfold.vercel.app/**`.
 4. Google Cloud Console: tạo OAuth client (Web application), redirect URI
    `https://<mã-project>.supabase.co/auth/v1/callback`, publish màn hình đồng ý.
 5. Supabase → Authentication → Sign In / Providers → Google: bật, dán Client ID và Client secret.

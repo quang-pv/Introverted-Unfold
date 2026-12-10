@@ -1,6 +1,7 @@
 // Khám phá: lưới mọi tính năng đang bật, chia theo nhóm. Tính năng mới tự xuất hiện ở đây.
 import { Link } from 'react-router'
 import { useFeatures } from '@/flags/context'
+import { APP_NAME, APP_TAGLINE } from './brand'
 import { SECTION_LABEL, type Feature } from './features'
 
 const ORDER: Feature['section'][] = ['practice', 'together', 'personal']
@@ -9,7 +10,14 @@ export default function Explore() {
   const { visible } = useFeatures()
   return (
     <section>
-      <p className="muted">Tất cả tính năng của app. Bốn mục hay dùng nhất nằm sẵn ở thanh dưới.</p>
+      <div className="brand-hero">
+        <img src="/icons/heart.png" alt="" width={56} height={56} />
+        <span>
+          <b>{APP_NAME}</b>
+          <span className="brand-tagline">{APP_TAGLINE}</span>
+        </span>
+      </div>
+      <p className="muted">Tất cả tính năng của app. Các mục hay dùng nằm sẵn ở thanh dưới.</p>
       {ORDER.map((section) => {
         const items = visible.filter((f) => f.section === section)
         if (!items.length) return null

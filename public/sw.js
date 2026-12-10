@@ -3,8 +3,8 @@
 // - File trong /assets/ (tên có mã băm, không bao giờ đổi): lấy từ bộ nhớ trước.
 // - File khác (icon, manifest): dùng bản đã lưu, đồng thời tải bản mới ở nền.
 // Dữ liệu người dùng nằm trong IndexedDB, không liên quan đến bộ nhớ đệm này.
-const CACHE = 'noi-chuyen-v7'
-const SHELL = ['/', '/manifest.webmanifest', '/icon.svg', '/icons/icon-192.png', '/icons/icon-512.png']
+const CACHE = 'noi-chuyen-v8'
+const SHELL = ['/', '/manifest.webmanifest', '/favicon.png', '/icons/heart.png', '/logo.jpg', '/icons/icon-192.png', '/icons/icon-512.png']
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)))

@@ -1,7 +1,7 @@
 {
-  "name": "Nói chuyện",
-  "short_name": "Nói chuyện",
-  "description": "Chuẩn bị, luyện tập và nhớ các cuộc trò chuyện. Dữ liệu chỉ lưu trên máy bạn.",
+  "name": "Introverted Unfold",
+  "short_name": "Introverted Unfold",
+  "description": "Lật trang sách, mở trái tim. Giữ thói quen cùng nhóm và chơi trò phá băng khi ngồi cùng nhau.",
   "lang": "vi",
   "start_url": "/",
   "scope": "/",
@@ -9,15 +9,51 @@
   "orientation": "portrait",
   "background_color": "#fbf7f1",
   "theme_color": "#fbf7f1",
-  "categories": ["lifestyle", "education", "social"],
+  "categories": [
+    "lifestyle",
+    "education",
+    "social"
+  ],
   "icons": [
-    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ],
   "shortcuts": [
-    { "name": "Chơi cùng nhóm", "url": "/games", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
-    { "name": "Thói quen", "url": "/habit", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
-    { "name": "Sổ người", "url": "/people", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
+    {
+      "name": "Chơi cùng nhóm",
+      "url": "/games",
+      "icons": [
+        {
+          "src": "/icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Thói quen",
+      "url": "/habit",
+      "icons": [
+        {
+          "src": "/icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
   ]
 }

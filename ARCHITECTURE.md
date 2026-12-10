@@ -1,4 +1,4 @@
-# Kiến trúc Nói chuyện
+# Kiến trúc Introverted Unfold
 
 App là một PWA (React + Vite + TypeScript). Có hai loại dữ liệu:
 

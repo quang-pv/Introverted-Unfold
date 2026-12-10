@@ -5,6 +5,7 @@ import { useAuth } from '@/auth/context'
 import { useFeatures } from '@/flags/context'
 import Toasts from '@/shared/ui/Toasts'
 import PullToRefresh from './PullToRefresh'
+import { APP_NAME } from './brand'
 import { FEATURES, type Feature } from './features'
 
 // Link cũ dạng /?tab=group (phím tắt trên icon app, link mời cũ) → đường dẫn mới
@@ -38,8 +39,9 @@ export default function AppShell() {
 
   const feature = currentFeature(pathname)
   const isExplore = pathname === '/explore'
-  const title = isExplore ? 'Khám phá' : feature?.id === 'today' ? 'Nói chuyện' : feature?.title ?? ''
-  const icon = isExplore ? '✨' : feature?.id === 'today' ? '🗣️' : feature?.icon
+  const isHome = feature?.id === 'today'
+  const title = isExplore ? 'Khám phá' : isHome ? APP_NAME : feature?.title ?? ''
+  const icon = isExplore ? '✨' : isHome ? <img src="/icons/heart.png" alt="" className="topbar-logo" /> : feature?.icon
 
   return (
     <div className="app">

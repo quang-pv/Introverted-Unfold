@@ -190,7 +190,7 @@
     // The public URL that Auth serves on. Defaults to the API external URL with `/auth/v1` appended.
     // "external_url": "",
     // A list of *exact* URLs that auth providers are permitted to redirect to post authentication.
-    "additional_redirect_urls": ["http://localhost:5173/**", "https://noi-chuyen.vercel.app/**"],
+    "additional_redirect_urls": ["http://localhost:5173/**", "https://introverted-unfold.vercel.app/**", "https://noi-chuyen.vercel.app/**"],
     // How long tokens are valid for, in seconds. Defaults to 3600 (1 hour), maximum 604,800 (1 week).
     "jwt_expiry": 3600,
     // JWT issuer URL. If not set, defaults to auth.external_url.
@@ -285,11 +285,11 @@
       // Gửi mã 6 số thay cho link: app cài trên màn hình chính (PWA) không nhận được link mở từ email.
       "template": {
         "magic_link": {
-          "subject": "Mã đăng nhập Nói chuyện",
+          "subject": "Mã đăng nhập Introverted Unfold",
           "content_path": "./supabase/templates/otp.html"
         },
         "confirmation": {
-          "subject": "Mã đăng nhập Nói chuyện",
+          "subject": "Mã đăng nhập Introverted Unfold",
           "content_path": "./supabase/templates/otp.html"
         }
       },

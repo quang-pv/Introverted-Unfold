@@ -59,3 +59,11 @@ button.google { color: var(--fg); display: flex; align-items: center; justify-co
   background: var(--gold-bg); border: 3px solid var(--gold);
 }
 .profile-name { font-size: 1.25rem; font-weight: 800; }
+
+/* Thương hiệu: tim trên thanh tiêu đề, khối logo trong Khám phá và thẻ đăng nhập */
+.topbar-logo { width: 30px; height: 30px; object-fit: contain; vertical-align: middle; }
+.brand-hero { display: flex; align-items: center; gap: 12px; margin: 4px 0 8px; }
+.brand-hero img { object-fit: contain; }
+.brand-hero b { display: block; font-size: 1.2rem; }
+.brand-tagline { display: block; color: #d61f1f; font-weight: 700; font-size: 0.85rem; letter-spacing: 0.04em; }
+.signin-logo { display: block; width: min(70%, 260px); margin: 0 auto 8px; border-radius: 24px; }

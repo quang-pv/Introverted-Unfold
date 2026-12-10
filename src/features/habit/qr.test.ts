@@ -3,7 +3,7 @@ import { codeFromQr } from './qr'
 
 describe('codeFromQr', () => {
   it('đọc mã từ link mời', () => {
-    expect(codeFromQr('https://noi-chuyen.vercel.app/habit?join=ab12cd')).toBe('AB12CD')
+    expect(codeFromQr('https://introverted-unfold.vercel.app/habit?join=ab12cd')).toBe('AB12CD')
   })
   it('nhận mã 6 ký tự trần', () => {
     expect(codeFromQr(' XY9Z01 ')).toBe('XY9Z01')
