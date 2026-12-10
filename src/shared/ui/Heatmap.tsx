@@ -1,4 +1,4 @@
-import { addDays, heatStart } from './look'
+import { addDays, heatStart } from '@/shared/days'
 
 // Lưới ô vuông theo tuần (cột = tuần, hàng = T2 → CN), giống HabitKit/GitHub.
 // value(day) từ 0 đến 1: 0 là chưa làm, 1 là làm đủ. Màu lấy từ biến CSS --hc của thẻ cha.

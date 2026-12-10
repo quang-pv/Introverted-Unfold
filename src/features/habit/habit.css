@@ -21,7 +21,6 @@
 .checkin-actions .link { font-size: 0.85rem; min-height: 36px; padding: 0; }
 @keyframes pop-in { 0% { transform: scale(0.3); } 70% { transform: scale(1.2); } 100% { transform: scale(1); } }
 
-.sec-title { margin: 18px 0 8px; font-size: 1rem; }
 .today-faces { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
 .today-faces::-webkit-scrollbar { display: none; }
 .face {
@@ -106,24 +105,14 @@
 .empty-groups { text-align: center; }
 
 /* ===== Thẻ thói quen kiểu HabitKit: phẳng, mỗi thói quen một màu (--hc), lưới ngày theo tuần ===== */
-.hk-list { display: flex; flex-direction: column; gap: 12px; }
-.hk-card {
-  --hc: var(--accent);
-  background: var(--surface); border: 1.5px solid var(--line); border-radius: 20px; padding: 14px 14px 12px;
-}
 .hk-top { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
 .hk-main {
   flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; text-align: left;
   background: none; border: 0; box-shadow: none; padding: 0; min-height: 0; color: inherit; font: inherit;
 }
 .hk-main:active { transform: none; box-shadow: none; }
-.hk-icon {
-  width: 44px; height: 44px; flex: 0 0 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center;
-  font-size: 1.45rem; background: color-mix(in srgb, var(--hc) 16%, transparent);
-}
 .hk-text { min-width: 0; display: flex; flex-direction: column; }
 .hk-title { font-size: 1.02rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.hk-sub { font-size: 0.8rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hk-check {
   width: 48px; height: 48px; flex: 0 0 48px; min-height: 0; padding: 0; border-radius: 14px;
   display: flex; align-items: center; justify-content: center;
@@ -136,11 +125,6 @@
 .hk-heat-btn { display: block; width: 100%; background: none; border: 0; box-shadow: none; padding: 0; min-height: 0; }
 .hk-heat-btn:active { transform: none; box-shadow: none; }
 
-.heat { display: grid; grid-template-rows: repeat(7, 1fr); grid-auto-flow: column; gap: 3px; }
-.heat-cell { aspect-ratio: 1; border-radius: 3px; background: color-mix(in srgb, var(--hc) 13%, transparent); }
-.heat-cell.on { background: var(--hc); }
-.heat-cell.now { outline: 1.5px solid var(--hc); outline-offset: 1px; }
-.heat-cell.future { background: transparent; }
 
 .hk-stats { display: flex; gap: 8px; margin-top: 12px; }
 .hk-stats span {
@@ -167,18 +151,12 @@
   background: var(--bg); border: 0; box-shadow: none; border-radius: 14px; padding: 6px 10px 6px 6px; color: var(--fg); font-weight: 600;
 }
 .stats-check-row:active { transform: scale(0.98); box-shadow: none; }
-.hk-icon.small { width: 34px; height: 34px; flex-basis: 34px; font-size: 1.1rem; border-radius: 10px; }
 .stats-check-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .stats-tick {
   width: 26px; height: 26px; border-radius: 8px; display: flex; align-items: center; justify-content: center;
   border: 2px solid color-mix(in srgb, var(--hc) 40%, transparent); color: #fff; font-weight: 800; font-size: 0.9rem;
 }
 .stats-tick.on { background: var(--hc); border-color: var(--hc); }
-.stats-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
-.stats-tile { background: var(--surface); border: 1.5px solid var(--line); border-radius: 18px; padding: 12px 14px; display: flex; flex-direction: column; }
-.stats-tile b { font-size: 1.5rem; letter-spacing: -0.02em; }
-.stats-tile span { font-size: 0.78rem; color: var(--muted); }
-.stats-legend { font-size: 0.78rem; margin: 10px 0 0; }
 .stats-weekdays { display: flex; align-items: flex-end; gap: 8px; height: 140px; }
 .stats-bar { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px; }
 .stats-bar-fill { width: 100%; min-height: 4px; border-radius: 8px; background: var(--accent); }
@@ -253,3 +231,16 @@
 .share-qr p { font-size: 0.8rem; margin: 6px 0 0; }
 @keyframes sheet-up { from { transform: translateY(100%); } to { transform: none; } }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* Khoảng cách: tiêu đề bảng xếp hạng không dính nút tháng, các khối cách đều nhau */
+.board-head { flex-wrap: wrap; gap: 8px 12px; margin-top: 24px; margin-bottom: 10px; }
+.board-head h3 { margin: 0; }
+.month-nav { gap: 4px; margin-left: auto; }
+.month-nav .chip { min-width: 36px; min-height: 36px; padding: 0 8px; box-shadow: none; border-width: 1.5px; }
+.month-nav span { min-width: 92px; text-align: center; font-size: 0.85rem; }
+.board { gap: 10px; }
+.fund-card { margin-top: 16px; padding: 16px 18px; }
+.hk-stats { gap: 8px; }
+.hk-stats span { padding: 10px 6px; }
+.today-list { padding: 2px 16px; }
+.today-item { padding: 12px 0; }

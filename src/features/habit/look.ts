@@ -7,18 +7,4 @@ export function habitColor(id: string): string {
   return PALETTE[h % PALETTE.length]
 }
 
-/** Ngày YYYY-MM-DD cộng thêm n ngày (tính theo lịch, không lệch múi giờ) */
-export function addDays(day: string, n: number): string {
-  const [y, m, d] = day.split('-').map(Number)
-  return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10)
-}
-
-/** Thứ Hai của tuần chứa ngày này */
-export function mondayOf(day: string): string {
-  const [y, m, d] = day.split('-').map(Number)
-  const dow = (new Date(Date.UTC(y, m - 1, d)).getUTCDay() + 6) % 7
-  return addDays(day, -dow)
-}
-
-/** Ngày đầu tiên hiện trên lưới `weeks` tuần kết thúc ở tuần hiện tại */
-export const heatStart = (today: string, weeks: number) => addDays(mondayOf(today), -7 * (weeks - 1))
+export { addDays, mondayOf, heatStart } from '@/shared/days'

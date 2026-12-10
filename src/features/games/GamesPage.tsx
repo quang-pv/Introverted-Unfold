@@ -6,13 +6,14 @@ import PromptGame from './PromptGame'
 import Spy from './Spy'
 import Scale from './Scale'
 import Picker from './Picker'
+import { mergeNames } from './names'
 
 const NAMES_KEY = 'noi-chuyen.group-names'
 
 type GameId = 'talk' | 'spy' | 'mostLikely' | 'wouldRather' | 'sync' | 'scale' | 'picker'
 
 const GAMES: { id: GameId; icon: string; name: string; desc: string; players: string; minNames?: number; tone: string }[] = [
-  { id: 'picker', icon: '🎯', name: 'Chọn ngẫu nhiên', desc: 'Quay tên để chọn ai làm trước, hoặc xếp thứ tự cả nhóm.', players: '2+ người có tên · 1 phút', tone: 'orange' },
+  { id: 'picker', icon: '🎡', name: 'Vòng quay may mắn', desc: 'Quay bánh xe tên để chọn ai làm trước, hoặc xếp thứ tự cả nhóm.', players: '2+ người có tên · 1 phút', tone: 'orange' },
   { id: 'talk', icon: '💬', name: 'Thẻ trò chuyện', desc: 'Câu hỏi từ nhẹ đến sâu, lần lượt từng người.', players: '2+ người · 15 phút', tone: 'green' },
   { id: 'mostLikely', icon: '👉', name: 'Ai dễ… nhất?', desc: 'Cùng chỉ tay một lúc, rồi người bị chỉ kể chuyện.', players: '3+ người · 10 phút', tone: 'orange' },
   { id: 'wouldRather', icon: '⚖️', name: 'Bạn chọn bên nào?', desc: 'Hai lựa chọn khó, mỗi phe bảo vệ ý mình.', players: '2+ người · 10 phút', tone: 'purple' },
@@ -41,9 +42,8 @@ export default function GamesPage() {
 
   function addName(e: React.FormEvent) {
     e.preventDefault()
-    const n = draft.trim()
-    if (!n || names.includes(n)) return
-    saveNames([...names, n])
+    const next = mergeNames(names, draft)
+    if (next.length > names.length) saveNames(next)
     setDraft('')
   }
 
@@ -65,7 +65,7 @@ export default function GamesPage() {
       <div className="card players">
         <b>Người chơi {names.length > 0 && `(${names.length})`}</b>
         <form className="inline" onSubmit={addName}>
-          <input placeholder="Thêm tên" value={draft} onChange={(e) => setDraft(e.target.value)} />
+          <input placeholder="Tên, hoặc nhiều tên: An, Bình, Chi" value={draft} onChange={(e) => setDraft(e.target.value)} />
           <button type="submit">Thêm</button>
         </form>
         {names.length > 0 ? (

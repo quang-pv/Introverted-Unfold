@@ -85,13 +85,15 @@ function ProfileForm({ profile }: { profile: Profile }) {
   const changed = name.trim() !== profile.display_name || avatar !== profile.avatar
 
   return (
-    <form className="card" onSubmit={save}>
-      <b>Tên hiển thị trong nhóm</b>
-      <input value={name} maxLength={40} onChange={(e) => { setName(e.target.value); setStatus('') }} required />
+    <form className="card profile-form" onSubmit={save}>
+      <label className="profile-field">
+        <b>Tên hiển thị trong nhóm</b>
+        <input value={name} maxLength={40} onChange={(e) => { setName(e.target.value); setStatus('') }} required />
+      </label>
       <b>Ảnh đại diện</b>
-      <div className="tags">
+      <div className="avatar-grid">
         {AVATARS.map((a) => (
-          <button type="button" key={a} className={a === avatar ? 'chip on' : 'chip'} onClick={() => { setAvatar(a); setStatus('') }}>
+          <button type="button" key={a} className={a === avatar ? 'avatar-opt on' : 'avatar-opt'} aria-pressed={a === avatar} onClick={() => { setAvatar(a); setStatus('') }}>
             {a}
           </button>
         ))}

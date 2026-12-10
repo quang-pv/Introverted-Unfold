@@ -95,18 +95,38 @@ button.end { display: block; margin: 22px auto 0; }
 .scale-cell.secret.guess { outline-color: var(--accent); }
 button:disabled { opacity: 0.5; }
 
-/* Chọn ngẫu nhiên */
-.picker-stage {
-  min-height: 150px; margin: 8px 0 14px; padding: 18px; border-radius: 24px; display: flex; align-items: center; justify-content: center;
-  text-align: center; background: linear-gradient(150deg, #f08a3c, #f5b041); color: #fff; box-shadow: 0 6px 0 #c76a22;
+/* Vòng quay may mắn */
+.wheel-wrap { position: relative; width: min(84vw, 340px); aspect-ratio: 1; margin: 28px auto 4px; }
+.wheel {
+  width: 100%; height: 100%; border-radius: 50%; will-change: transform;
+  box-shadow: 0 0 0 6px #fff, 0 0 0 10px var(--gold, #f5b041), 0 10px 24px rgba(0, 0, 0, 0.18);
 }
-.picker-name { font-size: 1.9rem; font-weight: 800; line-height: 1.2; word-break: break-word; }
-.picker-stage.spinning .picker-name { opacity: 0.85; }
-.picker-stage.done .picker-name { animation: picker-pop 0.4s ease-out; font-size: 2.4rem; }
+.wheel-svg { display: block; width: 100%; height: 100%; }
+.wheel-pointer {
+  position: absolute; z-index: 2; top: -14px; left: 50%; transform: translateX(-50%);
+  width: 0; height: 0; border-left: 16px solid transparent; border-right: 16px solid transparent;
+  border-top: 30px solid var(--fg); filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.25));
+}
+.wheel-hub {
+  position: absolute; z-index: 2; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  width: 26%; aspect-ratio: 1; min-height: 0; padding: 0; border-radius: 50%;
+  background: var(--fg); color: #fff; font-weight: 900; font-size: 0.95rem; letter-spacing: 1px;
+  border: 4px solid #fff; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+}
+.wheel-hub:active { transform: translate(-50%, -50%) scale(0.94); }
+.wheel-hub:disabled { opacity: 1; }
+.wheel-result { min-height: 64px; margin: 14px 0 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 2px; }
+.wheel-winner { font-size: 1.9rem; line-height: 1.2; word-break: break-word; animation: picker-pop 0.45s ease-out; }
 @keyframes picker-pop { 0% { transform: scale(0.4); } 70% { transform: scale(1.15); } 100% { transform: scale(1); } }
-.picker-order { margin: 0; padding-left: 1.6em; text-align: left; font-size: 1.2rem; font-weight: 800; line-height: 1.7; }
+.picker-order { margin: 0; padding-left: 1.6em; text-align: left; font-size: 1.15rem; font-weight: 800; line-height: 1.7; }
 .picker-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .picker-actions .big { margin: 0; }
 .picker-toggle { display: flex; align-items: center; gap: 10px; margin: 14px 0 4px; font-weight: 600; min-height: 44px; }
 .picker-toggle input { width: 22px; height: 22px; accent-color: var(--accent); }
 .picker-picked .link { padding: 0; min-height: 0; }
+.players-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.players-head .link { min-height: 0; padding: 0; color: var(--danger, #d64545); }
+.bulk-open { margin-top: 8px; padding: 0; min-height: 36px; }
+.bulk-form textarea { width: 100%; box-sizing: border-box; font: inherit; border-radius: 14px; border: 2px solid var(--line); padding: 10px 12px; resize: vertical; }
+.bulk-actions { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; margin-top: 8px; }
+.bulk-actions .big { margin: 0; }

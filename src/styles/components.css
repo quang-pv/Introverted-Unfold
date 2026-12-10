@@ -75,3 +75,48 @@ button.google { color: var(--fg); display: flex; align-items: center; justify-co
   position: absolute; top: 10px; right: 10px; padding: 2px 8px; border-radius: 999px;
   background: rgba(0, 0, 0, 0.35); color: #fff; font-size: 0.7rem; font-weight: 800;
 }
+
+/* Hồ sơ: các phần cách đều, lưới ảnh đại diện phủ hết bề ngang */
+.profile-form { display: flex; flex-direction: column; gap: 10px; }
+.profile-form > b { margin-top: 6px; }
+.profile-field { display: flex; flex-direction: column; gap: 8px; }
+.profile-field input { margin: 0; }
+.avatar-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+.avatar-opt {
+  aspect-ratio: 1; min-height: 0; padding: 0; font-size: 1.5rem; line-height: 1;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--surface); border: 1.5px solid var(--line); border-radius: 14px; box-shadow: none;
+}
+.avatar-opt:active { transform: scale(0.92); box-shadow: none; }
+.avatar-opt.on { border: 2.5px solid var(--accent); background: var(--accent-bg); }
+.profile-form .big { margin: 8px 0 0; }
+
+/* Lưới ngày theo tuần (shared/ui/Heatmap): màu lấy từ --hc của thẻ cha */
+.heat { display: grid; grid-template-rows: repeat(7, 1fr); grid-auto-flow: column; gap: 3px; }
+.heat-cell { aspect-ratio: 1; border-radius: 3px; background: color-mix(in srgb, var(--hc) 13%, transparent); }
+.heat-cell.on { background: var(--hc); }
+.heat-cell.now { outline: 1.5px solid var(--hc); outline-offset: 1px; }
+.heat-cell.future { background: transparent; }
+
+/* Thẻ phẳng kiểu HabitKit và ô số liệu: dùng ở Thói quen, Thống kê, Giấc ngủ */
+.sec-title { margin: 18px 0 8px; font-size: 1rem; }
+.hk-list { display: flex; flex-direction: column; gap: 12px; }
+.hk-card {
+
+  background: var(--surface); border: 1.5px solid var(--line); border-radius: 20px; padding: 14px 14px 12px;
+}
+.hk-icon {
+  width: 44px; height: 44px; flex: 0 0 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center;
+  font-size: 1.45rem; background: color-mix(in srgb, var(--hc) 16%, transparent);
+}
+.hk-sub { font-size: 0.8rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hk-icon.small { width: 34px; height: 34px; flex-basis: 34px; font-size: 1.1rem; border-radius: 10px; }
+.stats-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.stats-tile { background: var(--surface); border: 1.5px solid var(--line); border-radius: 18px; padding: 12px 14px; display: flex; flex-direction: column; }
+.stats-tile b { font-size: 1.5rem; letter-spacing: -0.02em; }
+.stats-tile span { font-size: 0.78rem; color: var(--muted); }
+.stats-legend { font-size: 0.78rem; margin: 10px 0 0; }
+.sec-title { margin: 24px 0 10px; }
+
+/* Màu chủ đạo mặc định của thẻ; trang hoặc thẻ đặt --hc riêng để đổi */
+:root { --hc: var(--accent); }

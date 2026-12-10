@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import Heatmap from './Heatmap'
+import Heatmap from '@/shared/ui/Heatmap'
 
 // Thẻ thói quen kiểu HabitKit: ô biểu tượng màu, tên, nút ✓ bên phải, lưới ngày đã làm bên dưới.
 export default function HabitCard({ emoji, title, subtitle, color, days, today, weeks = 20, done, busy, onCheck, onOpen, children }: {
