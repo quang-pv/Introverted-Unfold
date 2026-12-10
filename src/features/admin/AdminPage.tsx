@@ -10,6 +10,7 @@ import Switch from '@/shared/ui/Switch'
 import type { FlagMap } from '@/flags/resolve'
 import { globalFlags, listUsers, setAdmin, setGlobalFeature, setUserFeature, type AdminUser } from './api'
 import './admin.css'
+import { useRefresh } from '@/shared/refresh'
 
 type Tab = 'features' | 'users'
 
@@ -37,6 +38,7 @@ export default function AdminPage() {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- tải dữ liệu quản trị
     load()
   }, [load])
+  useRefresh(load)
 
   // Mỗi thay đổi: ghi lên máy chủ, tải lại danh sách, và tải lại cờ của chính mình (nếu mình bị ảnh hưởng)
   async function act(fn: () => Promise<void>, optimistic?: () => void) {

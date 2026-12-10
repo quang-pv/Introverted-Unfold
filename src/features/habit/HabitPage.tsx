@@ -6,7 +6,9 @@ import { useAuth } from '@/auth/context'
 import { errText } from '@/lib/supabase'
 import { createGroup, joinGroup, myGroups, type Group, type Role } from './api'
 import GroupHome from './GroupHome'
+import ScanQR from './ScanQR'
 import './habit.css'
+import { useRefresh } from '@/shared/refresh'
 
 const LAST_GROUP = 'noi-chuyen.habit-group'
 const PENDING_JOIN = 'noi-chuyen.habit-join'
@@ -60,6 +62,7 @@ function Groups({ joining }: { joining: string | null }) {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- tải dữ liệu từ máy chủ khi mở tab
     load()
   }, [load])
+  useRefresh(load)
 
   function open(id: string | null) {
     setCurrent(id)
@@ -120,17 +123,32 @@ function Groups({ joining }: { joining: string | null }) {
 function JoinForm({ onJoined }: { onJoined: (g: Group) => void }) {
   const [code, setCode] = useState('')
   const [error, setError] = useState('')
-  async function submit(e: React.FormEvent) {
-    e.preventDefault()
+  const [scanning, setScanning] = useState(false)
+
+  async function join(c: string) {
     try {
-      onJoined(await joinGroup(code))
+      onJoined(await joinGroup(c))
     } catch (err) {
       setError(errText(err))
     }
   }
+  function submit(e: React.FormEvent) {
+    e.preventDefault()
+    join(code)
+  }
+  function onScanned(c: string) {
+    setScanning(false)
+    setCode(c)
+    setError('')
+    join(c)
+  }
+
   return (
     <form className="card" onSubmit={submit}>
+      {scanning && <ScanQR onCode={onScanned} onClose={() => setScanning(false)} />}
       <b>Vào nhóm bằng mã mời</b>
+      <button type="button" className="big scan-open" onClick={() => setScanning(true)}>📷 Quét mã QR</button>
+      <p className="muted or">hoặc nhập mã 6 ký tự</p>
       <div className="inline">
         <input
           className="code-input"

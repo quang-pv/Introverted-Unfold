@@ -27,11 +27,14 @@ export interface Feature extends FeatureMeta {
   section: 'practice' | 'together' | 'personal'
 }
 
+// Các tính năng luyện trò chuyện (Hôm nay, Sổ người, Câu hỏi, Quy tắc) đang để riêng cho chủ app:
+// mặc định tắt với mọi người, quản trị viên tự bật cho mình trong trang Quản trị → Người dùng.
+// Muốn mở cho mọi người: bật công tắc chung trong Quản trị (không cần sửa code).
 const DEFS: Omit<Feature, 'Page'>[] = [
   {
-    id: 'today', title: 'Hôm nay', icon: '🏠', path: '/', tone: 'green', section: 'practice',
+    id: 'today', title: 'Hôm nay', icon: '🏠', path: '/today', tone: 'green', section: 'practice',
     description: 'Cấp độ, chuỗi tuần và thử thách mỗi ngày.',
-    load: () => import('@/features/today/TodayPage'), core: true, nav: 0,
+    load: () => import('@/features/today/TodayPage'), nav: 0, defaultEnabled: false,
   },
   {
     id: 'games', title: 'Trò chơi nhóm', short: 'Trò chơi', icon: '🎲', path: '/games', tone: 'orange', section: 'together',
@@ -51,17 +54,17 @@ const DEFS: Omit<Feature, 'Page'>[] = [
   {
     id: 'people', title: 'Sổ người', icon: '👥', path: '/people', tone: 'blue', section: 'practice',
     description: 'Ghi nhớ điều người khác kể và chuẩn bị trước khi gặp.',
-    load: () => import('@/features/people/PeoplePage'), nav: 3,
+    load: () => import('@/features/people/PeoplePage'), nav: 3, defaultEnabled: false,
   },
   {
     id: 'questions', title: 'Thư viện câu hỏi', short: 'Câu hỏi', icon: '💬', path: '/questions', tone: 'purple', section: 'practice',
     description: '40 câu mở lời theo tình huống, có ví dụ trả lời.',
-    load: () => import('@/features/questions/QuestionsPage'), nav: 4,
+    load: () => import('@/features/questions/QuestionsPage'), nav: 4, defaultEnabled: false,
   },
   {
     id: 'rules', title: 'Quy tắc trò chuyện', short: 'Quy tắc', icon: '📖', path: '/rules', tone: 'gray', section: 'practice',
     description: '8 quy tắc nhỏ, mỗi tuần tập trung một quy tắc.',
-    load: () => import('@/features/rules/RulesPage'), nav: 5,
+    load: () => import('@/features/rules/RulesPage'), nav: 5, defaultEnabled: false,
   },
   {
     id: 'account', title: 'Tài khoản', icon: '👤', path: '/account', tone: 'gray', section: 'personal',

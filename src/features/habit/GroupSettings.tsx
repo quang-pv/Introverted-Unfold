@@ -5,6 +5,7 @@ import {
   FUND_LABEL, ROLE_LABEL, leaveGroup, money, newInviteCode, setMemberRole, updateGroup,
   type FundMode, type Group, type MemberStat, type Role,
 } from './api'
+import InviteQR from './InviteQR'
 
 const MODES: { mode: FundMode; desc: string }[] = [
   { mode: 'per_checkin', desc: 'Mỗi lần điểm danh góp một khoản. Quỹ lớn dần theo thói quen của cả nhóm.' },
@@ -141,6 +142,7 @@ export default function GroupSettings({ group, role, me, members, onBack, onSave
 
       <h3>Mã mời</h3>
       <div className="card invite">
+        <InviteQR code={code} />
         <p className="code big-code selectable">{code}</p>
         {isOwner && (
           <button className="chip" disabled={busy} onClick={() => run(async () => setCode(await newInviteCode(group.id)))}>

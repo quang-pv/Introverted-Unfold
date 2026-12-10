@@ -10,6 +10,9 @@ export default function FeatureFlagsProvider({ children }: { children: ReactNode
   const { available, session, isAdmin } = useAuth()
   const [flags, setFlags] = useState<FlagMap>(cachedFeatures)
   const userId = session?.user.id ?? null
+  const who = userId ?? 'guest'
+  // Cờ đã tải cho ai: tránh dùng cờ của khách (lưu trong máy) để quyết định cho người vừa đăng nhập
+  const [loadedFor, setLoadedFor] = useState<string | null>(null)
 
   const reload = useCallback(async () => {
     if (!available) return
@@ -18,7 +21,8 @@ export default function FeatureFlagsProvider({ children }: { children: ReactNode
     } catch {
       // Mất mạng hoặc máy chủ chưa có bảng cờ: giữ cờ đã lưu
     }
-  }, [available])
+    setLoadedFor(who)
+  }, [available, who])
 
   useEffect(() => {
     if (session === undefined) return // đang kiểm tra phiên đăng nhập
@@ -29,8 +33,9 @@ export default function FeatureFlagsProvider({ children }: { children: ReactNode
   const value = useMemo<FeatureFlags>(() => {
     const visible = FEATURES.filter((f) => isVisible(f, flags, isAdmin))
     const ids = new Set(visible.map((f) => f.id))
-    return { flags, isOn: (id) => ids.has(id), visible, nav: navFeatures(FEATURES, flags, isAdmin), reload }
-  }, [flags, isAdmin, reload])
+    const ready = !available || loadedFor === who
+    return { flags, isOn: (id) => ids.has(id), visible, nav: navFeatures(FEATURES, flags, isAdmin), reload, ready }
+  }, [flags, isAdmin, reload, available, loadedFor, who])
 
   return <FeatureFlagsContext.Provider value={value}>{children}</FeatureFlagsContext.Provider>
 }

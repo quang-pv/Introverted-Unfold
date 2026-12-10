@@ -2,7 +2,7 @@
 //
 // Thứ tự ưu tiên:
 //   1. adminOnly  → chỉ quản trị viên thấy (ví dụ trang Quản trị)
-//   2. core       → luôn hiện, không tắt được (Hôm nay, Tài khoản, Khám phá)
+//   2. core       → luôn hiện, không tắt được (Tài khoản, Khám phá)
 //   3. flags[id]  → giá trị máy chủ trả về: cài đặt riêng của người này, nếu không có thì cài đặt chung
 //   4. defaultEnabled của tính năng (mặc định true)
 

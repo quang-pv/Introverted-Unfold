@@ -7,6 +7,7 @@ import FeatureFlagsProvider from '@/flags/FeatureFlagsProvider'
 import AppShell from './AppShell'
 import Explore from './Explore'
 import FeatureRoute from './FeatureRoute'
+import Home from './Home'
 import { FEATURES } from './features'
 import '@/styles/index.css'
 
@@ -26,8 +27,9 @@ export default function App() {
           <Routes>
             <Route element={<AppShell />}>
               {FEATURES.map((f) => (
-                <Route key={f.id} path={f.path === '/' ? '/' : `${f.path}/*`} element={<FeatureRoute feature={f} />} />
+                <Route key={f.id} path={`${f.path}/*`} element={<FeatureRoute feature={f} />} />
               ))}
+              <Route index element={<Home />} />
               <Route path="/explore" element={<Explore />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Route>

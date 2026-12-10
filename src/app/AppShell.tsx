@@ -4,15 +4,16 @@ import { NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { useAuth } from '@/auth/context'
 import { useFeatures } from '@/flags/context'
 import Toasts from '@/shared/ui/Toasts'
+import PullToRefresh from './PullToRefresh'
 import { FEATURES, type Feature } from './features'
 
 // Link cũ dạng /?tab=group (phím tắt trên icon app, link mời cũ) → đường dẫn mới
 const LEGACY_TAB: Record<string, string> = {
-  today: '/', people: '/people', group: '/games', habit: '/habit', questions: '/questions', rules: '/rules',
+  today: '/today', people: '/people', group: '/games', habit: '/habit', questions: '/questions', rules: '/rules',
 }
 
 function currentFeature(pathname: string): Feature | undefined {
-  return FEATURES.filter((f) => f.path === '/' ? pathname === '/' : pathname === f.path || pathname.startsWith(`${f.path}/`))
+  return FEATURES.filter((f) => pathname === f.path || pathname.startsWith(`${f.path}/`))
     .sort((a, b) => b.path.length - a.path.length)[0]
 }
 
@@ -43,6 +44,7 @@ export default function AppShell() {
   return (
     <div className="app">
       <Toasts />
+      <PullToRefresh />
       <header className="topbar">
         <h1 className="topbar-title">
           <span className="topbar-icon" aria-hidden="true">{icon}</span>
@@ -61,7 +63,7 @@ export default function AppShell() {
 
       <nav className="tabs" aria-label="Điều hướng chính">
         {nav.map((f) => (
-          <NavLink key={f.id} to={f.path} end={f.path === '/'} className={({ isActive }) => (isActive ? 'tab on' : 'tab')}>
+          <NavLink key={f.id} to={f.path} className={({ isActive }) => (isActive ? 'tab on' : 'tab')}>
             <span className="tab-icon">{f.icon}</span>
             <span className="tab-label">{f.short ?? f.title}</span>
           </NavLink>

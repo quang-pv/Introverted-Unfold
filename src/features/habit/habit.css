@@ -8,48 +8,70 @@
 .group-row { flex-direction: row !important; align-items: center; gap: 14px; }
 .group-emoji { font-size: 2rem; }
 
-.checkin-card {
-  background: linear-gradient(150deg, #f08a3c, #f5b041); color: #fff;
-  border-radius: 24px; padding: 20px 18px; margin: 8px 0 14px; text-align: center;
-  box-shadow: 0 8px 0 #c76a22;
+.group-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.group-bar-name { flex: 1; min-width: 0; font-weight: 800; font-size: 1.05rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.icon-btn {
+  min-width: 44px; min-height: 44px; padding: 0; border-radius: 14px; font-size: 1.3rem;
+  background: var(--surface); border: 2px solid var(--line); box-shadow: 0 3px 0 var(--line); color: var(--fg);
 }
-.checkin-card.done { background: linear-gradient(150deg, var(--accent), #47c495); box-shadow: 0 8px 0 var(--accent-dark); }
-.checkin-group { margin: 0; font-size: 0.85rem; font-weight: 700; opacity: 0.9; text-transform: uppercase; letter-spacing: 0.05em; }
-.checkin-habit { margin: 2px 0 14px; font-size: 1.4rem; font-weight: 800; }
-.checkin-note { border-color: transparent !important; background: rgba(255, 255, 255, 0.95) !important; }
+
+/* Thẻ điểm danh: một hàng (thói quen + nút tròn), tuần này, vài nút nhỏ */
+.checkin {
+  background: var(--surface); border: 2px solid var(--line); border-radius: 22px;
+  padding: 14px; box-shadow: 0 4px 0 var(--line);
+}
+.checkin.done { border-color: var(--accent); box-shadow: 0 4px 0 var(--accent); }
+.checkin-top { display: flex; align-items: center; gap: 12px; }
+.checkin-emoji {
+  width: 48px; height: 48px; flex: 0 0 48px; display: flex; align-items: center; justify-content: center;
+  font-size: 1.7rem; background: var(--gold-bg); border-radius: 14px;
+}
+.checkin-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.checkin-habit { font-size: 1.1rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.checkin-sub { font-size: 0.8rem; color: var(--muted); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .checkin-btn {
-  width: 100%; min-height: 72px; font-size: 1.3rem; border-radius: 20px;
-  background: #fff; color: #c76a22; box-shadow: 0 6px 0 rgba(0, 0, 0, 0.18);
+  width: 68px; height: 68px; flex: 0 0 68px; padding: 0; border-radius: 50%;
+  background: linear-gradient(150deg, #f08a3c, #f5b041); color: #fff;
+  font-size: 0.85rem; font-weight: 800; line-height: 1.1; white-space: pre-line;
+  box-shadow: 0 5px 0 #c76a22;
 }
-.checkin-btn:active { transform: translateY(5px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.18); }
-.checkin-big { font-size: 4rem; line-height: 1.1; animation: pop-in 0.4s ease-out; }
-.checkin-msg { margin: 10px 0 0; font-weight: 700; }
-.light-link { color: #fff !important; opacity: 0.85; font-weight: 600; margin-top: 6px; }
-.backfill { width: 100%; margin-top: 12px; font-size: 0.92rem; }
+.checkin-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 #c76a22; }
+.checkin.done .checkin-btn {
+  background: var(--accent); box-shadow: 0 5px 0 var(--accent-dark); font-size: 2rem; opacity: 1;
+  animation: pop-in 0.4s ease-out;
+}
+.checkin-note { margin-top: 10px; }
+.checkin-actions { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 6px; }
+.checkin-actions:empty { display: none; }
+.checkin-actions .link { font-size: 0.85rem; min-height: 36px; padding: 0; }
 @keyframes pop-in { 0% { transform: scale(0.3); } 70% { transform: scale(1.2); } 100% { transform: scale(1); } }
 
-.cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 10px; text-align: center; }
-.cal-head { font-size: 0.72rem; color: var(--muted); font-weight: 700; }
-.cal-day {
-  aspect-ratio: 1; display: flex; align-items: center; justify-content: center;
-  border-radius: 10px; background: var(--bg); font-size: 0.82rem; font-weight: 600; color: var(--muted);
+.week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 12px; text-align: center; }
+.week-day { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.week-label { font-size: 0.68rem; font-weight: 700; color: var(--muted); }
+.week-dot {
+  width: 30px; height: 30px; display: flex; align-items: center; justify-content: center;
+  border-radius: 50%; background: var(--bg); font-size: 0.78rem; font-weight: 700; color: var(--muted);
 }
-.cal-day.on { background: var(--accent); color: #fff; }
-.cal-day.now { outline: 2px solid var(--gold); outline-offset: 1px; }
-.cal-day.future { opacity: 0.4; }
+.week-day.on .week-dot { background: var(--accent); color: #fff; }
+.week-day.now .week-dot { outline: 2px solid var(--gold); outline-offset: 1px; }
+.week-day.future .week-dot { opacity: 0.4; }
 
-.today-faces { display: flex; flex-wrap: wrap; gap: 10px; }
+.sec-title { margin: 18px 0 8px; font-size: 1rem; }
+.today-faces { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+.today-faces::-webkit-scrollbar { display: none; }
 .face {
-  display: flex; flex-direction: column; align-items: center; width: 76px; text-align: center;
-  background: var(--surface); border: 2px solid var(--line); border-radius: 16px; padding: 8px 4px;
+  display: flex; align-items: center; gap: 6px; flex: 0 0 auto; max-width: 200px;
+  background: var(--surface); border: 2px solid var(--line); border-radius: 999px; padding: 4px 12px 4px 6px;
 }
-.face-avatar { font-size: 1.8rem; line-height: 1.2; }
-.face-name { font-size: 0.78rem; font-weight: 700; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.face-note { font-size: 0.7rem; color: var(--muted); line-height: 1.25; margin-top: 2px; }
+.face-avatar { font-size: 1.3rem; line-height: 1; }
+.face-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
+.face-name { font-size: 0.8rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.face-note { font-size: 0.7rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .fund-card {
   background: linear-gradient(150deg, var(--purple), #9b8cff); color: #fff;
-  border-radius: 22px; padding: 16px 18px; margin: 20px 0 6px; box-shadow: 0 6px 0 var(--purple-dark);
+  border-radius: 22px; padding: 16px 18px; margin: 18px 0 6px; box-shadow: 0 6px 0 var(--purple-dark);
 }
 .fund-card p { margin: 2px 0; }
 .fund-label { font-weight: 700; font-size: 0.9rem; opacity: 0.95; }
@@ -77,8 +99,6 @@
 .board-meta { font-size: 0.76rem; color: var(--muted); }
 .board-rate { font-weight: 800; font-size: 1.05rem; color: var(--accent-dark); }
 
-.my-stats { margin-top: 18px; }
-.my-stats .tile { display: flex; flex-direction: column; gap: 2px; }
 .invite { text-align: center; }
 .code { font-weight: 800; letter-spacing: 3px; background: var(--gold-bg); border-radius: 8px; padding: 2px 8px; }
 .big-code { font-size: 2rem; display: inline-block; margin: 4px 0 10px !important; }
@@ -90,3 +110,24 @@
 }
 .row.mode.on { border-color: var(--accent); background: var(--accent-bg); box-shadow: 0 3px 0 var(--accent); }
 .member-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; }
+
+/* Mã QR mời và màn hình quét */
+.invite-qr { display: block; margin: 8px auto; border-radius: 16px; border: 2px solid var(--line); max-width: 100%; height: auto; }
+.invite-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.invite-actions .big { margin: 0; font-size: 0.95rem; padding-inline: 8px; }
+.scan-open { width: 100%; margin-top: 10px; }
+.or { text-align: center; margin: 8px 0 4px; font-size: 0.85rem; }
+.scan { position: fixed; inset: 0; z-index: 100; background: #000; display: flex; align-items: center; justify-content: center; }
+.scan-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.scan-frame {
+  position: relative; width: min(70vw, 280px); aspect-ratio: 1; border-radius: 24px;
+  box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.55); border: 3px solid #fff;
+}
+.scan-hint {
+  position: absolute; left: 16px; right: 16px; top: calc(env(safe-area-inset-top) + 24px);
+  color: #fff; text-align: center; font-weight: 700; margin: 0;
+}
+.scan-close {
+  position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 28px);
+  background: #fff; color: var(--fg); min-width: 140px;
+}

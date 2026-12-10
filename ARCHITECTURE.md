@@ -68,7 +68,7 @@ cần dữ liệu chung thì đưa vào `core/`.
 Thứ tự quyết định (xem `src/flags/resolve.ts`):
 
 1. `adminOnly`: chỉ quản trị viên thấy.
-2. `core`: luôn hiện (Hôm nay, Tài khoản).
+2. `core`: luôn hiện (Tài khoản). Trang đầu `/` tự mở mục đầu tiên trên thanh dưới mà người đó được thấy (`app/Home.tsx`).
 3. Cài đặt riêng của người đó (bảng `user_feature_overrides`).
 4. Cài đặt chung (bảng `app_features`). Khách chưa đăng nhập chỉ dùng mức này.
 5. `defaultEnabled` trong `features.ts`.

@@ -11,6 +11,8 @@ export interface FeatureFlags {
   /** Các mục trên thanh dưới */
   nav: Feature[]
   reload: () => Promise<void>
+  /** Đã có cờ của người đang dùng (từ máy chủ, hoặc máy chủ không trả lời được) */
+  ready: boolean
 }
 
 export const FeatureFlagsContext = createContext<FeatureFlags | null>(null)
