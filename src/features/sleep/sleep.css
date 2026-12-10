@@ -80,3 +80,22 @@
 .sync-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .danger-text { color: var(--danger, #d64545) !important; }
 .sync-note { font-size: 0.8rem; }
+
+/* Điểm giấc ngủ 0–100 */
+.sleep { --good: var(--accent); --ok: var(--gold); --low: var(--danger); }
+.sleep-big-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.sleep-score {
+  display: inline-flex; align-items: baseline; gap: 3px; padding: 4px 12px; border-radius: 999px;
+  color: #fff; font-weight: 800; font-size: 1.3rem; background: var(--good); flex-shrink: 0;
+}
+.sleep-score small { font-size: 0.72rem; font-weight: 700; opacity: 0.9; }
+.sleep-score.ok, .sleep-row-score.ok { background: var(--ok); }
+.sleep-score.low, .sleep-row-score.low { background: var(--low); }
+.sleep-row-score {
+  min-width: 34px; text-align: center; padding: 1px 6px; border-radius: 999px; color: #fff; font-weight: 800; font-size: 0.85rem;
+  background: var(--good);
+}
+.sleep-row-dur { min-width: 56px; }
+.sleep-row-time { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sleep-row-day { width: 64px; flex-shrink: 0; }
+.stats-tiles .sleep-score-note { grid-column: 1 / -1; margin: 0; font-size: 0.8rem; }

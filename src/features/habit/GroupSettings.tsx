@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { Profile } from '@/auth/api'
 import { errText } from '@/lib/supabase'
 import {
-  FUND_LABEL, ROLE_LABEL, leaveGroup, money, newInviteCode, setMemberRole, updateGroup,
+  FUND_LABEL, ROLE_LABEL, leaveGroup, money, newInviteCode, setGroupSleep, setMemberRole, updateGroup,
   type FundMode, type Group, type MemberStat, type Role,
 } from './api'
 import InviteQR from './InviteQR'
@@ -47,6 +47,7 @@ export default function GroupSettings({ group, role, me, members, onBack, onSave
     e.preventDefault()
     run(async () => {
       await updateGroup(g)
+      if (g.track_sleep !== group.track_sleep) await setGroupSleep(group.id, g.track_sleep)
       onSaved()
     })
   }
@@ -83,6 +84,15 @@ export default function GroupSettings({ group, role, me, members, onBack, onSave
               <input value={g.habit_name} maxLength={80} onChange={(e) => setG({ ...g, habit_name: e.target.value })} required />
             </div>
           </div>
+
+          <h3>Giấc ngủ</h3>
+          <label className="card toggle-row">
+            <span>
+              <b>😴 Nhóm cùng theo dõi giấc ngủ</b>
+              <span className="muted">Thành viên thấy giờ ngủ, giờ dậy, thời lượng và điểm giấc ngủ của nhau. Ghi chú riêng vẫn chỉ mình thấy.</span>
+            </span>
+            <input type="checkbox" checked={g.track_sleep} onChange={(e) => setG({ ...g, track_sleep: e.target.checked })} />
+          </label>
 
           <h3>Luật quỹ</h3>
           <div className="mode-list">
@@ -137,6 +147,7 @@ export default function GroupSettings({ group, role, me, members, onBack, onSave
           <p>💝 {FUND_LABEL[group.fund_mode]}{group.fund_mode !== 'off' && ` · ${money(group.fund_amount)}`}
             {group.fund_monthly_cap ? ` · tối đa ${money(group.fund_monthly_cap)}/tháng` : ''}</p>
           {group.fund_goal && <p>🎯 {group.fund_goal}</p>}
+          {group.track_sleep && <p>😴 Nhóm cùng theo dõi giấc ngủ: mọi người thấy giờ ngủ, giờ dậy và điểm của nhau.</p>}
         </div>
       )}
 

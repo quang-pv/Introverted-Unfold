@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useAuth } from '@/auth/context'
 import { errText } from '@/lib/supabase'
 import { XP, award } from '@/core/progress'
-import { checkIn, createGroup, joinGroup, myDays, myGroups, vnToday, type Group, type Role } from './api'
+import { checkIn, createGroup, joinGroup, setGroupSleep, myDays, myGroups, vnToday, type Group, type Role } from './api'
 import HabitCard from './HabitCard'
 import Loader from '@/shared/ui/Loader'
 import { readCache, writeCache } from '@/shared/cache'
@@ -232,6 +232,7 @@ function JoinForm({ onJoin, onClose }: { onJoin: (code: string) => Promise<void>
 }
 
 const HABIT_IDEAS = [
+  { emoji: '😴', name: 'Ngủ đủ 7 tiếng', sleep: true },
   { emoji: '🏃', name: 'Vận động 20 phút' },
   { emoji: '📖', name: 'Đọc 10 trang sách' },
   { emoji: '💬', name: 'Bắt chuyện với một người' },
@@ -244,6 +245,7 @@ function CreateForm({ onCreated, onClose }: { onCreated: (g: Group) => void; onC
   const [name, setName] = useState('')
   const [habit, setHabit] = useState('')
   const [emoji, setEmoji] = useState('✅')
+  const [sleep, setSleep] = useState(false)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
@@ -251,7 +253,9 @@ function CreateForm({ onCreated, onClose }: { onCreated: (g: Group) => void; onC
     e.preventDefault()
     setBusy(true)
     try {
-      onCreated(await createGroup(name, habit, emoji))
+      const g = await createGroup(name, habit, emoji)
+      if (sleep) await setGroupSleep(g.id, true)
+      onCreated({ ...g, track_sleep: sleep })
     } catch (err) {
       setError(errText(err))
     } finally {
@@ -273,7 +277,7 @@ function CreateForm({ onCreated, onClose }: { onCreated: (g: Group) => void; onC
             type="button"
             key={h.name}
             className={habit === h.name ? 'chip on' : 'chip'}
-            onClick={() => { setHabit(h.name); setEmoji(h.emoji) }}
+            onClick={() => { setHabit(h.name); setEmoji(h.emoji); if (h.sleep) setSleep(true) }}
           >
             {h.emoji} {h.name}
           </button>
@@ -283,6 +287,13 @@ function CreateForm({ onCreated, onClose }: { onCreated: (g: Group) => void; onC
         <input className="emoji-input" value={emoji} maxLength={4} onChange={(e) => setEmoji(e.target.value)} aria-label="Biểu tượng" />
         <input placeholder="Hoặc tự viết thói quen" maxLength={80} value={habit} onChange={(e) => setHabit(e.target.value)} required />
       </div>
+      <label className="toggle-row">
+        <span>
+          <b>😴 Cùng theo dõi giấc ngủ</b>
+          <span className="muted">Mọi người thấy giờ ngủ và điểm giấc ngủ của nhau</span>
+        </span>
+        <input type="checkbox" checked={sleep} onChange={(e) => setSleep(e.target.checked)} />
+      </label>
       <p className="muted">Mặc định mỗi lượt điểm danh góp 1.000đ vào quỹ. Chủ nhóm đổi được trong phần Cài đặt.</p>
       <button className="big" disabled={busy || !name.trim() || !habit.trim()}>Tạo nhóm</button>
       {error && <p className="error">{error}</p>}

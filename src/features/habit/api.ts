@@ -14,6 +14,7 @@ export interface Group {
   fund_amount: number
   fund_monthly_cap: number | null
   fund_goal: string | null
+  track_sleep: boolean
   created_at: string
 }
 
@@ -82,6 +83,19 @@ export const updateGroup = (g: Group) =>
     p_fund_monthly_cap: g.fund_monthly_cap,
     p_fund_goal: g.fund_goal,
   })
+
+// --- Giấc ngủ của nhóm (khi chủ nhóm bật theo dõi giấc ngủ) ---
+export interface MemberNight {
+  user_id: string
+  day: string
+  bed_at: string
+  wake_at: string
+  minutes: number
+  quality: number | null
+}
+export const setGroupSleep = (groupId: string, on: boolean) => rpc<void>('set_group_sleep', { p_group: groupId, p_on: on })
+export const groupSleep = (groupId: string, since: string) =>
+  rpc<MemberNight[]>('group_sleep', { p_group: groupId, p_since: since }).then((r) => r ?? [])
 
 // --- Điểm danh ---
 export const checkIn = (groupId: string, note: string, yesterday = false) =>

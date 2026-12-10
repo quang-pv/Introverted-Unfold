@@ -9,6 +9,7 @@ import Loader from '@/shared/ui/Loader'
 import { readCache, writeCache } from '@/shared/cache'
 import { useAuth } from '@/auth/context'
 import Segmented from '@/shared/ui/Segmented'
+import { grade, scoreAll, weekScore } from '@/shared/sleepScore'
 import { listSleep, type SleepLog } from './api'
 import { QUALITY, avgClock, clockOf, dayLabel, fmtDur, goalStreak } from './calc'
 import EntryForm from './EntryForm'
@@ -47,6 +48,7 @@ export default function SleepPage() {
   useRefresh(load)
 
   const byDay = useMemo(() => new Map((logs ?? []).map((l) => [l.day, l])), [logs])
+  const scores = useMemo(() => scoreAll(logs ?? []), [logs])
   const minutesByDay = useMemo(() => new Map((logs ?? []).map((l) => [l.day, l.minutes])), [logs])
 
   if (!logs) return error ? <p className="error">{error}</p> : <Loader />
@@ -55,6 +57,9 @@ export default function SleepPage() {
   const week = Array.from({ length: 7 }, (_, i) => byDay.get(addDays(today, -i))).filter(Boolean) as SleepLog[]
   const avgMin = week.length ? week.reduce((a, l) => a + l.minutes, 0) / week.length : 0
   const recent = logs.slice(0, 10)
+  const wk = weekScore(scores, today)
+  const streak = goalStreak(minutesByDay, today, goalMin)
+  const lastScore = last && scores.get(last.day)?.total
   const editLog = editing ? byDay.get(editing) : undefined
 
   function changeGoal(g: Goal) {
@@ -85,22 +90,27 @@ export default function SleepPage() {
             <span className="muted">Đêm qua {last.source === 'shortcut' && <span className="tag">📱 từ iPhone</span>}</span>
             <button className="link" onClick={() => setEditing(today)}>Sửa</button>
           </div>
-          <b className="sleep-big">{fmtDur(last.minutes)}</b>
+          <span className="sleep-big-row">
+            <b className="sleep-big">{fmtDur(last.minutes)}</b>
+            {lastScore != null && <span className={`sleep-score ${grade(lastScore)}`}>{lastScore}<small>điểm</small></span>}
+          </span>
           <span className="sleep-range">
             🌙 {clockOf(last.bed_at)} → ☀️ {clockOf(last.wake_at)}
             {last.quality && <> · {QUALITY[last.quality - 1]}</>}
           </span>
           <GoalBar minutes={last.minutes} goal={goalMin} />
+          {streak > 1 && <span className="muted sleep-goaltext">🔥 {streak} đêm liền ngủ đủ mục tiêu</span>}
         </div>
       ) : (
         <EntryForm day={today} today={today} previous={logs[0]} onSaved={saved} />
       )}
 
       <div className="stats-tiles">
+        <div className="stats-tile"><b>{wk.nights ? wk.score : '–'}</b><span>Điểm tuần (0–100)</span></div>
         <div className="stats-tile"><b>{week.length ? fmtDur(avgMin) : '–'}</b><span>Trung bình 7 đêm</span></div>
-        <div className="stats-tile"><b>{goalStreak(minutesByDay, today, goalMin)}</b><span>Đêm ngủ đủ liên tiếp</span></div>
         <div className="stats-tile"><b>{avgClock(week.map((l) => clockOf(l.bed_at))) ?? '–'}</b><span>Giờ ngủ trung bình</span></div>
         <div className="stats-tile"><b>{avgClock(week.map((l) => clockOf(l.wake_at))) ?? '–'}</b><span>Giờ dậy trung bình</span></div>
+        <p className="muted sleep-score-note">Điểm tuần là trung bình 7 đêm, đêm không ghi tính 0. Vào nhóm thói quen có bật 😴 để so điểm với bạn bè.</p>
       </div>
 
       <h3 className="sec-title">14 đêm gần nhất</h3>
@@ -134,6 +144,7 @@ export default function SleepPage() {
                   <span className="sleep-row-day">{dayLabel(l.day, today)}</span>
                   <span className="sleep-row-time">{clockOf(l.bed_at)} → {clockOf(l.wake_at)}</span>
                   <span className="sleep-row-q">{l.quality ? QUALITY[l.quality - 1] : l.source === 'shortcut' ? '📱' : ''}</span>
+                  <span className={`sleep-row-score ${grade(scores.get(l.day)?.total ?? 0)}`}>{scores.get(l.day)?.total}</span>
                   <b className={l.minutes >= goalMin ? 'sleep-row-dur ok' : 'sleep-row-dur'}>{fmtDur(l.minutes)}</b>
                 </button>
               </li>

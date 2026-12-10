@@ -11,6 +11,7 @@ import HabitCard from './HabitCard'
 import { habitColor, heatStart } from './look'
 import InviteQR from './InviteQR'
 import Loader from '@/shared/ui/Loader'
+import GroupSleep from './GroupSleep'
 import { readCache, writeCache } from '@/shared/cache'
 import { useRefresh } from '@/shared/refresh'
 
@@ -225,6 +226,8 @@ export default function GroupHome({ group, role, me, onBack, onChanged, onLeft }
           </li>
         ))}
       </ul>
+
+      {group.track_sleep && stats && <GroupSleep groupId={group.id} meId={me.id} members={stats} />}
 
       {group.fund_mode !== 'off' && (
         <div className="fund-card">

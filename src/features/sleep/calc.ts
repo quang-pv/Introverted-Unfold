@@ -1,5 +1,5 @@
 // Tính toán giấc ngủ (thuần, không gọi máy chủ) để dễ kiểm thử. Giờ luôn tính theo giờ Việt Nam (+07:00).
-import { addDays, VN_TZ } from '@/shared/days'
+import { addDays } from '@/shared/days'
 
 /** "23:30" → số phút kể từ 0h */
 export const toMin = (hhmm: string) => {
@@ -23,18 +23,7 @@ export const bedDay = (day: string, bed: string, wake: string) => (toMin(bed) >=
 /** Thời điểm ISO giờ Việt Nam */
 export const isoVN = (day: string, hhmm: string) => `${day}T${hhmm}:00+07:00`
 
-/** Giờ:phút (giờ Việt Nam) của một thời điểm ISO */
-export function clockOf(iso: string): string {
-  return new Intl.DateTimeFormat('en-GB', { timeZone: VN_TZ, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(iso))
-}
-
-/** 435 → "7g 15p" */
-export function fmtDur(min: number): string {
-  const h = Math.floor(min / 60)
-  const m = Math.round(min % 60)
-  if (!h) return `${m}p`
-  return m ? `${h}g ${String(m).padStart(2, '0')}p` : `${h}g`
-}
+export { clockOf, fmtDur } from '@/shared/sleepScore'
 
 /**
  * Giờ trung bình của các mốc giờ quanh nửa đêm (23:30 và 00:30 trung bình là 00:00, không phải 12:00).

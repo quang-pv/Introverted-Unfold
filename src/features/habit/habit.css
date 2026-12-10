@@ -244,3 +244,48 @@
 .hk-stats span { padding: 10px 6px; }
 .today-list { padding: 2px 16px; }
 .today-item { padding: 12px 0; }
+
+/* ===== Giấc ngủ của nhóm ===== */
+.gsleep { --good: var(--accent); --ok: var(--gold); --low: var(--danger); }
+.gsleep .board-head h3 { margin: 0; }
+.link.small { font-size: 0.85rem; }
+.gsleep-how {
+  background: var(--surface); border: 1.5px solid var(--line); border-radius: 16px; padding: 12px 14px; margin-bottom: 10px; font-size: 0.92rem;
+}
+.gsleep-how p { margin: 0 0 6px; }
+.gsleep-how ul { margin: 0 0 6px; padding-left: 18px; display: grid; gap: 2px; }
+.gsleep-cta { --accent-bg: #eef0ff; margin: 0 0 10px; border-color: #6366f1; }
+.gsleep-cta .invite-banner-go { background: #6366f1; }
+.gsleep-row { flex-direction: column; align-items: stretch; padding: 0; gap: 0; }
+.gsleep-btn {
+  display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; margin: 0; min-height: 0;
+  background: none; border: 0; box-shadow: none; color: inherit; font: inherit; text-align: left; border-radius: 16px;
+}
+.gsleep-btn:active { transform: none; box-shadow: none; background: rgba(0, 0, 0, 0.03); }
+.gsleep-score {
+  margin-left: auto; flex-shrink: 0; min-width: 42px; text-align: center; padding: 2px 8px; border-radius: 999px;
+  font-weight: 800; font-size: 1.05rem; color: #fff; background: var(--good);
+}
+.gsleep-score.ok { background: var(--ok); }
+.gsleep-score.low { background: var(--low); }
+.gsleep-last { font-size: 0.82rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gsleep-dots { display: flex; align-items: center; gap: 4px; }
+.gsleep-dot { width: 12px; height: 12px; border-radius: 4px; background: var(--line); flex-shrink: 0; }
+.gsleep-dot.good { background: var(--good); }
+.gsleep-dot.ok { background: var(--ok); }
+.gsleep-dot.low { background: var(--low); }
+.gsleep-nights { margin-left: 6px; font-size: 0.75rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gsleep-detail {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; padding: 0 12px 12px 50px; font-size: 0.82rem; color: var(--muted);
+}
+.gsleep-detail > span:first-child { grid-column: 1 / -1; color: var(--fg); }
+.gsleep-idle { margin-top: 8px; }
+@media (max-width: 359px) {
+  .gsleep-detail { grid-template-columns: 1fr; padding-left: 12px; }
+}
+
+/* Công tắc bật/tắt dạng hàng: chữ bên trái, ô chọn bên phải */
+.toggle-row { display: flex; align-items: center; gap: 12px; cursor: pointer; margin: 8px 0; }
+.toggle-row > span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.toggle-row .muted { font-size: 0.85rem; }
+.gsleep-detail > span { white-space: nowrap; }
