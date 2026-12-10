@@ -1,7 +1,6 @@
 // Thói quen cùng nhóm: chọn/tạo/vào nhóm → điểm danh, xếp hạng, quỹ.
 // Trang này chỉ hiện khi đã đăng nhập (FeatureRoute lo phần đăng nhập).
 import { useCallback, useEffect, useState } from 'react'
-import { Link } from 'react-router'
 import { useAuth } from '@/auth/context'
 import { errText } from '@/lib/supabase'
 import { createGroup, joinGroup, myGroups, type Group, type Role } from './api'
@@ -64,6 +63,22 @@ function Groups({ joining }: { joining: string | null }) {
   }, [load])
   useRefresh(load)
 
+  // Bảng đang mở dưới tiêu đề: quét mã, nhập mã tay, hoặc lập nhóm
+  const [panel, setPanel] = useState<null | 'scan' | 'join' | 'create'>(null)
+  const [joinError, setJoinError] = useState('')
+
+  async function joinByCode(code: string) {
+    setJoinError('')
+    try {
+      const g = await joinGroup(code)
+      setPanel(null)
+      open(g.id)
+      load()
+    } catch (e) {
+      setJoinError(errText(e))
+    }
+  }
+
   function open(id: string | null) {
     setCurrent(id)
     if (id) localStorage.setItem(LAST_GROUP, id)
@@ -92,11 +107,31 @@ function Groups({ joining }: { joining: string | null }) {
 
   return (
     <section>
-      <p className="habit-hello">
-        {profile.avatar} Chào <b>{profile.display_name}</b> · <Link to="/account">đổi tên</Link>
-      </p>
-      <h2>Nhóm của bạn</h2>
+      <div className="groups-head">
+        <h2>Nhóm của bạn</h2>
+        <button
+          className={`icon-btn${panel === 'join' ? ' on' : ''}`}
+          onClick={() => setPanel('scan')}
+          aria-label="Quét mã QR để vào nhóm"
+          title="Quét mã QR"
+        >
+          📷
+        </button>
+        <button
+          className={`icon-btn accent${panel === 'create' ? ' on' : ''}`}
+          onClick={() => setPanel((p) => (p === 'create' ? null : 'create'))}
+          aria-label="Lập nhóm mới"
+          title="Lập nhóm mới"
+        >
+          ＋
+        </button>
+      </div>
       {error && <p className="error">{error}</p>}
+
+      {panel === 'scan' && <ScanQR onCode={(c) => { setPanel(null); joinByCode(c) }} onManual={() => setPanel('join')} onClose={() => setPanel(null)} />}
+      {panel === 'join' && <JoinForm onJoin={joinByCode} onClose={() => { setPanel(null); setJoinError('') }} />}
+      {panel === 'create' && <CreateForm onCreated={(g) => { setPanel(null); open(g.id); load() }} onClose={() => setPanel(null)} />}
+      {joinError && <p className="error">{joinError}</p>}
       {groups.length > 0 && (
         <ul className="list cards">
           {groups.map((g) => (
@@ -112,55 +147,43 @@ function Groups({ joining }: { joining: string | null }) {
           ))}
         </ul>
       )}
-      {groups.length === 0 && <p className="muted">Bạn chưa ở nhóm nào. Vào nhóm bằng mã mời, hoặc tự lập nhóm mới.</p>}
-
-      <JoinForm onJoined={(g) => { open(g.id); load() }} />
-      <CreateForm onCreated={(g) => { open(g.id); load() }} />
+      {groups.length === 0 && !panel && (
+        <div className="card empty-groups">
+          <p>Bạn chưa ở nhóm nào.</p>
+          <p className="muted">Bấm <b>📷</b> để quét mã QR bạn bè gửi, hoặc <b>＋</b> để tự lập nhóm.</p>
+        </div>
+      )}
     </section>
   )
 }
 
-function JoinForm({ onJoined }: { onJoined: (g: Group) => void }) {
+function JoinForm({ onJoin, onClose }: { onJoin: (code: string) => Promise<void>; onClose: () => void }) {
   const [code, setCode] = useState('')
-  const [error, setError] = useState('')
-  const [scanning, setScanning] = useState(false)
-
-  async function join(c: string) {
-    try {
-      onJoined(await joinGroup(c))
-    } catch (err) {
-      setError(errText(err))
-    }
-  }
-  function submit(e: React.FormEvent) {
+  const [busy, setBusy] = useState(false)
+  async function submit(e: React.FormEvent) {
     e.preventDefault()
-    join(code)
+    setBusy(true)
+    await onJoin(code)
+    setBusy(false)
   }
-  function onScanned(c: string) {
-    setScanning(false)
-    setCode(c)
-    setError('')
-    join(c)
-  }
-
   return (
-    <form className="card" onSubmit={submit}>
-      {scanning && <ScanQR onCode={onScanned} onClose={() => setScanning(false)} />}
-      <b>Vào nhóm bằng mã mời</b>
-      <button type="button" className="big scan-open" onClick={() => setScanning(true)}>📷 Quét mã QR</button>
-      <p className="muted or">hoặc nhập mã 6 ký tự</p>
+    <form className="card panel" onSubmit={submit}>
+      <div className="panel-head">
+        <b>Nhập mã mời</b>
+        <button type="button" className="link" onClick={onClose}>Đóng</button>
+      </div>
       <div className="inline">
         <input
           className="code-input"
           placeholder="ABC123"
           maxLength={6}
           value={code}
+          autoFocus
           onChange={(e) => setCode(e.target.value.toUpperCase())}
           autoCapitalize="characters"
         />
-        <button disabled={code.length < 6}>Vào</button>
+        <button disabled={busy || code.length < 6}>Vào</button>
       </div>
-      {error && <p className="error">{error}</p>}
     </form>
   )
 }
@@ -174,8 +197,7 @@ const HABIT_IDEAS = [
   { emoji: '🌅', name: 'Dậy trước 6h30' },
 ]
 
-function CreateForm({ onCreated }: { onCreated: (g: Group) => void }) {
-  const [open, setOpen] = useState(false)
+function CreateForm({ onCreated, onClose }: { onCreated: (g: Group) => void; onClose: () => void }) {
   const [name, setName] = useState('')
   const [habit, setHabit] = useState('')
   const [emoji, setEmoji] = useState('✅')
@@ -194,11 +216,12 @@ function CreateForm({ onCreated }: { onCreated: (g: Group) => void }) {
     }
   }
 
-  if (!open) return <button className="big" onClick={() => setOpen(true)}>＋ Lập nhóm mới</button>
-
   return (
-    <form className="card" onSubmit={submit}>
-      <b>Lập nhóm mới</b>
+    <form className="card panel" onSubmit={submit}>
+      <div className="panel-head">
+        <b>Lập nhóm mới</b>
+        <button type="button" className="link" onClick={onClose}>Đóng</button>
+      </div>
       <input placeholder="Tên nhóm, ví dụ: Hội chạy sáng" maxLength={60} value={name} onChange={(e) => setName(e.target.value)} required />
       <p className="muted">Thói quen chung của cả nhóm:</p>
       <div className="tags">

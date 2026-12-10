@@ -4,7 +4,7 @@ import { codeFromQr } from './qr'
 // Quét mã QR mời vào nhóm bằng camera sau. Nhận cả link mời (…/habit?join=ABC123) lẫn mã 6 ký tự.
 // Thư viện quét chỉ tải khi mở màn hình này, để app mở nhanh.
 
-export default function ScanQR({ onCode, onClose }: { onCode: (code: string) => void; onClose: () => void }) {
+export default function ScanQR({ onCode, onClose, onManual }: { onCode: (code: string) => void; onClose: () => void; onManual?: () => void }) {
   const video = useRef<HTMLVideoElement>(null)
   const [error, setError] = useState('')
   const [wrong, setWrong] = useState(false)
@@ -52,7 +52,10 @@ export default function ScanQR({ onCode, onClose }: { onCode: (code: string) => 
       <p className="scan-hint">
         {error || (wrong ? 'Mã này không phải mã mời nhóm. Thử mã khác nhé.' : 'Đưa mã QR mời vào giữa khung')}
       </p>
-      <button type="button" className="scan-close" onClick={onClose}>Đóng</button>
+      <div className="scan-actions">
+        {onManual && <button type="button" className="scan-btn" onClick={onManual}>⌨️ Nhập mã</button>}
+        <button type="button" className="scan-btn" onClick={onClose}>Đóng</button>
+      </div>
     </div>
   )
 }
