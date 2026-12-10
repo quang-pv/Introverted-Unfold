@@ -52,16 +52,6 @@ const DEFS: Omit<Feature, 'Page'>[] = [
     ],
   },
   {
-    id: 'sleep', title: 'Giấc ngủ', icon: '😴', path: '/sleep', tone: 'purple', section: 'personal',
-    description: 'Ghi giờ ngủ, giờ dậy mỗi sáng hoặc tự đồng bộ từ iPhone.',
-    load: () => import('@/features/sleep/SleepPage'), nav: 2.5, requiresAuth: true,
-    intro: [
-      '😴 Mỗi sáng ghi giờ đi ngủ và giờ thức dậy, app tự tính số giờ ngủ.',
-      '📱 Dùng iPhone? Cài một lần để tự lấy giấc ngủ từ ứng dụng Sức khoẻ.',
-      '🔒 Chỉ mình bạn xem được dữ liệu giấc ngủ.',
-    ],
-  },
-  {
     id: 'stats', title: 'Thống kê', icon: '📊', path: '/stats', tone: 'blue', section: 'together',
     description: 'Hôm nay làm được mấy thói quen, chuỗi ngày và lịch sử của bạn.',
     load: () => import('@/features/habit/StatsPage'), nav: -1, requiresAuth: true,

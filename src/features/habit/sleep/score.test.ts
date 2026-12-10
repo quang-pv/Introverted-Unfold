@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { bedtimePts, durationPts, feelPts, regularityPts, scoreAll, scoreNight, weekScore, type Night } from './sleepScore'
+import { bedtimePts, durationPts, feelPts, regularityPts, scoreAll, scoreNight, weekScore, type Night } from './score'
 
 const night = (day: string, bed: string, minutes: number, quality: number | null = 4): Night => ({
   day, bed_at: `${bed}+07:00`, minutes, quality,

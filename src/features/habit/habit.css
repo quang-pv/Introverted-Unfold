@@ -289,3 +289,7 @@
 .toggle-row > span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .toggle-row .muted { font-size: 0.85rem; }
 .gsleep-detail > span { white-space: nowrap; }
+
+/* Tấm ghi giấc ngủ trong nhóm giấc ngủ */
+.sheet { max-height: 92svh; }
+.sleep-sheet .sleep-form { background: none; border: 0; box-shadow: none; padding: 4px 0 0; }

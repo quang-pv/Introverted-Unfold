@@ -88,8 +88,8 @@ export default function GroupSettings({ group, role, me, members, onBack, onSave
           <h3>Giấc ngủ</h3>
           <label className="card toggle-row">
             <span>
-              <b>😴 Nhóm cùng theo dõi giấc ngủ</b>
-              <span className="muted">Thành viên thấy giờ ngủ, giờ dậy, thời lượng và điểm giấc ngủ của nhau. Ghi chú riêng vẫn chỉ mình thấy.</span>
+              <b>😴 Đây là thói quen giấc ngủ</b>
+              <span className="muted">Thành viên điểm danh bằng giờ ngủ, giờ dậy và thấy giấc ngủ, điểm của nhau.</span>
             </span>
             <input type="checkbox" checked={g.track_sleep} onChange={(e) => setG({ ...g, track_sleep: e.target.checked })} />
           </label>
@@ -147,7 +147,7 @@ export default function GroupSettings({ group, role, me, members, onBack, onSave
           <p>💝 {FUND_LABEL[group.fund_mode]}{group.fund_mode !== 'off' && ` · ${money(group.fund_amount)}`}
             {group.fund_monthly_cap ? ` · tối đa ${money(group.fund_monthly_cap)}/tháng` : ''}</p>
           {group.fund_goal && <p>🎯 {group.fund_goal}</p>}
-          {group.track_sleep && <p>😴 Nhóm cùng theo dõi giấc ngủ: mọi người thấy giờ ngủ, giờ dậy và điểm của nhau.</p>}
+          {group.track_sleep && <p>😴 Thói quen giấc ngủ: điểm danh bằng giờ ngủ, giờ dậy; cả nhóm thấy giấc ngủ và điểm của nhau.</p>}
         </div>
       )}
 

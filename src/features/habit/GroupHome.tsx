@@ -12,6 +12,7 @@ import { habitColor, heatStart } from './look'
 import InviteQR from './InviteQR'
 import Loader from '@/shared/ui/Loader'
 import GroupSleep from './GroupSleep'
+import SleepSheet from './sleep/SleepSheet'
 import { readCache, writeCache } from '@/shared/cache'
 import { useRefresh } from '@/shared/refresh'
 
@@ -38,10 +39,16 @@ interface Props {
   onBack: () => void
   onChanged: () => void
   onLeft: () => void
+  /** Mở sẵn tấm ghi giấc ngủ (bấm ✓ ở danh sách nhóm) */
+  openSleep?: boolean
 }
 
-export default function GroupHome({ group, role, me, onBack, onChanged, onLeft }: Props) {
+export default function GroupHome({ group, role, me, onBack, onChanged, onLeft, openSleep }: Props) {
   const today = vnToday()
+  const isSleep = group.track_sleep
+  // Nhóm giấc ngủ: điểm danh = ghi giờ ngủ, giờ dậy của đêm qua
+  const [sleepSheet, setSleepSheet] = useState<string | null>(() => (isSleep && openSleep ? today : null)) // ngày (thức dậy) đang ghi
+  const [sleepVersion, setSleepVersion] = useState(0)
   const [month, setMonth] = useState(() => monthOf(today, 0))
   type Cached = { stats: MemberStat[]; mine: Set<string>; notes: Record<string, string>; fundTotal: number }
   const cacheKey = `${me.id}:group:${group.id}`
@@ -123,6 +130,17 @@ export default function GroupHome({ group, role, me, onBack, onChanged, onLeft }
       award('habitCheckin', XP.habitCheckin, `Điểm danh: ${group.habit_name}`, `habit:${group.id}:${r.day}`)
     })
 
+  async function sleepSaved() {
+    const wasDone = mine.has(today)
+    setSleepSheet(null)
+    await load()
+    setSleepVersion((v) => v + 1)
+    if (!wasDone) {
+      navigator.vibrate?.([20, 40, 20])
+      award('habitCheckin', XP.habitCheckin, `Điểm danh: ${group.habit_name}`, `habit:${group.id}:${today}`)
+    }
+  }
+
   const link = inviteLink(group.invite_code)
   const shareText = `Vào nhóm "${group.name}" cùng giữ thói quen ${group.habit_emoji} ${group.habit_name} nhé! Mã nhóm: ${group.invite_code}`
 
@@ -171,19 +189,27 @@ export default function GroupHome({ group, role, me, onBack, onChanged, onLeft }
       <HabitCard
         emoji={group.habit_emoji}
         title={group.habit_name}
-        subtitle={doneToday ? 'Đã xong hôm nay' : 'Chưa điểm danh hôm nay'}
+        subtitle={isSleep
+          ? doneToday ? (notes[me.id] ?? 'Đã ghi giấc ngủ đêm qua') : 'Chạm ✓ để ghi giấc ngủ đêm qua'
+          : doneToday ? 'Đã xong hôm nay' : 'Chưa điểm danh hôm nay'}
         color={habitColor(group.id)}
         days={mine}
         today={today}
         done={doneToday}
         busy={busy}
-        onCheck={() => doCheckIn()}
+        onCheck={() => (isSleep ? setSleepSheet(today) : doCheckIn())}
       >
         <div className="hk-stats">
           <span><b>{me_?.current_streak ?? 0}</b> ngày liền</span>
           <span><b>{me_?.best_streak ?? 0}</b> kỷ lục</span>
           <span><b>{monthCount}</b> tháng này</span>
         </div>
+        {isSleep ? (
+          <div className="checkin-actions">
+            {doneToday && <button className="link" onClick={() => setSleepSheet(today)}>✏️ Sửa giấc ngủ</button>}
+            {!mine.has(yesterday) && <button className="link" onClick={() => setSleepSheet(yesterday)}>↩︎ Ghi bù đêm trước</button>}
+          </div>
+        ) : <>
         {!doneToday && noteOpen && (
           <input
             className="checkin-note"
@@ -199,6 +225,7 @@ export default function GroupHome({ group, role, me, onBack, onChanged, onLeft }
           {canBackfill && <button className="link" disabled={busy} onClick={() => doCheckIn(true)}>↩︎ Bù hôm qua</button>}
           {doneToday && <button className="link" disabled={busy} onClick={() => act(() => undoCheckIn(group.id))}>Huỷ điểm danh</button>}
         </div>
+        </>}
       </HabitCard>
       {error && <p className="error">{error}</p>}
 
@@ -227,7 +254,10 @@ export default function GroupHome({ group, role, me, onBack, onChanged, onLeft }
         ))}
       </ul>
 
-      {group.track_sleep && stats && <GroupSleep groupId={group.id} meId={me.id} members={stats} />}
+      {isSleep && stats && (
+        <GroupSleep key={sleepVersion} groupId={group.id} meId={me.id} members={stats} onLog={() => setSleepSheet(today)} />
+      )}
+      {sleepSheet && <SleepSheet day={sleepSheet} today={today} onClose={() => setSleepSheet(null)} onSaved={sleepSaved} />}
 
       {group.fund_mode !== 'off' && (
         <div className="fund-card">

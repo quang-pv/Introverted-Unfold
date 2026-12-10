@@ -49,6 +49,7 @@ function Groups({ joining }: { joining: string | null }) {
   const [error, setError] = useState('')
   const [daysBy, setDaysBy] = useState<Record<string, Set<string>>>(cached?.daysBy ?? {})
   const [checking, setChecking] = useState<string | null>(null)
+  const [openSleep, setOpenSleep] = useState(false) // mở nhóm giấc ngủ kèm sẵn tấm ghi giấc ngủ
 
   const load = useCallback(async () => {
     try {
@@ -100,6 +101,12 @@ function Groups({ joining }: { joining: string | null }) {
 
   // Điểm danh nhanh ngay trên danh sách (không ghi chú). Muốn ghi chú hay bù hôm qua thì mở nhóm.
   async function quickCheck(g: Group) {
+    // Nhóm giấc ngủ điểm danh bằng giờ ngủ/dậy: mở nhóm và hiện sẵn phần ghi
+    if (g.track_sleep) {
+      setOpenSleep(true)
+      open(g.id)
+      return
+    }
     setChecking(g.id)
     try {
       const r = await checkIn(g.id, '', false)
@@ -114,6 +121,7 @@ function Groups({ joining }: { joining: string | null }) {
   }
 
   function open(id: string | null) {
+    if (!id) setOpenSleep(false)
     setCurrent(id)
     if (id) localStorage.setItem(LAST_GROUP, id)
     else localStorage.removeItem(LAST_GROUP)
@@ -136,6 +144,7 @@ function Groups({ joining }: { joining: string | null }) {
         onBack={() => { open(null); load() }}
         onChanged={load}
         onLeft={() => { open(null); load() }}
+        openSleep={openSleep}
       />
     )
   }
@@ -232,7 +241,7 @@ function JoinForm({ onJoin, onClose }: { onJoin: (code: string) => Promise<void>
 }
 
 const HABIT_IDEAS = [
-  { emoji: '😴', name: 'Ngủ đủ 7 tiếng', sleep: true },
+  { emoji: '😴', name: 'Ngủ đủ giấc', sleep: true },
   { emoji: '🏃', name: 'Vận động 20 phút' },
   { emoji: '📖', name: 'Đọc 10 trang sách' },
   { emoji: '💬', name: 'Bắt chuyện với một người' },
@@ -277,7 +286,7 @@ function CreateForm({ onCreated, onClose }: { onCreated: (g: Group) => void; onC
             type="button"
             key={h.name}
             className={habit === h.name ? 'chip on' : 'chip'}
-            onClick={() => { setHabit(h.name); setEmoji(h.emoji); if (h.sleep) setSleep(true) }}
+            onClick={() => { setHabit(h.name); setEmoji(h.emoji); setSleep(!!h.sleep) }}
           >
             {h.emoji} {h.name}
           </button>
@@ -289,8 +298,8 @@ function CreateForm({ onCreated, onClose }: { onCreated: (g: Group) => void; onC
       </div>
       <label className="toggle-row">
         <span>
-          <b>😴 Cùng theo dõi giấc ngủ</b>
-          <span className="muted">Mọi người thấy giờ ngủ và điểm giấc ngủ của nhau</span>
+          <b>😴 Đây là thói quen giấc ngủ</b>
+          <span className="muted">Điểm danh bằng giờ ngủ, giờ dậy. Cả nhóm thấy giấc ngủ và điểm của nhau.</span>
         </span>
         <input type="checkbox" checked={sleep} onChange={(e) => setSleep(e.target.checked)} />
       </label>

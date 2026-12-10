@@ -1,9 +1,9 @@
-// Thang điểm giấc ngủ chung 0–100 cho mỗi đêm (dùng ở tab Giấc ngủ và trong nhóm, nên mọi người chấm như nhau):
+// Thang điểm giấc ngủ chung 0–100 cho mỗi đêm của thói quen giấc ngủ (cả nhóm chấm như nhau):
 //  - Thời lượng 50đ: ngủ 7–9 tiếng được đủ 50; dưới 4 tiếng 0đ; ngủ quá 9 tiếng trừ dần, thấp nhất còn 30
 //  - Giờ giấc 30đ: 15đ đi ngủ trước 0h (đến 2h sáng thì về 0) + 15đ đi ngủ đều giờ
 //    (lệch không quá 15 phút so với giờ ngủ trung bình các đêm trước của chính mình; lệch 90 phút trở lên thì 0)
 //  - Cảm nhận 20đ: mặt cười khi thức dậy 1–5 → 0, 5, 10, 15, 20; không chọn thì tính 10
-import { addDays, VN_TZ } from './days'
+import { addDays, VN_TZ } from '@/shared/days'
 
 /** Giờ:phút (giờ Việt Nam) của một thời điểm ISO */
 export function clockOf(iso: string): string {

@@ -1,12 +1,11 @@
 // "Giấc ngủ của nhóm": bảng xếp hạng theo điểm giấc ngủ 7 đêm, mỗi người thấy đêm qua của nhau.
-// Chỉ hiện khi chủ nhóm bật theo dõi giấc ngủ. Dữ liệu lấy từ nhật ký ngủ (nhập tay hoặc Phím tắt), không cần điểm danh.
+// Chỉ hiện khi chủ nhóm bật theo dõi giấc ngủ. Dữ liệu lấy từ nhật ký ngủ (ghi giờ ngủ, giờ dậy mỗi sáng).
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { useNavigate } from 'react-router'
 import { errText } from '@/lib/supabase'
 import { readCache, writeCache } from '@/shared/cache'
 import { addDays, vnToday } from '@/shared/days'
 import { useRefresh } from '@/shared/refresh'
-import { GRADE_LABEL, clockOf, fmtDur, grade, scoreAll, weekScore, type ScoreParts } from '@/shared/sleepScore'
+import { GRADE_LABEL, clockOf, fmtDur, grade, scoreAll, weekScore, type ScoreParts } from './sleep/score'
 import Loader from '@/shared/ui/Loader'
 import { groupSleep, type MemberNight, type MemberStat } from './api'
 
@@ -16,6 +15,7 @@ interface Props {
   groupId: string
   meId: string
   members: MemberStat[]
+  onLog: () => void
 }
 
 interface Row {
@@ -26,8 +26,7 @@ interface Row {
   dots: (number | null)[] // 7 đêm, cũ → mới
 }
 
-export default function GroupSleep({ groupId, meId, members }: Props) {
-  const navigate = useNavigate()
+export default function GroupSleep({ groupId, meId, members, onLog }: Props) {
   const today = vnToday()
   const cacheKey = `${meId}:group-sleep:${groupId}`
   const [nights, setNights] = useState<MemberNight[] | null>(() => readCache<MemberNight[]>(cacheKey))
@@ -97,7 +96,7 @@ export default function GroupSleep({ groupId, meId, members }: Props) {
       )}
 
       {meIdle && nights && (
-        <button className="invite-banner gsleep-cta" onClick={() => navigate('/sleep')}>
+        <button className="invite-banner gsleep-cta" onClick={onLog}>
           <span className="invite-banner-icon">🌙</span>
           <span>
             <b>Bạn chưa ghi giấc ngủ tuần này</b>

@@ -23,7 +23,7 @@ export const bedDay = (day: string, bed: string, wake: string) => (toMin(bed) >=
 /** Thời điểm ISO giờ Việt Nam */
 export const isoVN = (day: string, hhmm: string) => `${day}T${hhmm}:00+07:00`
 
-export { clockOf, fmtDur } from '@/shared/sleepScore'
+export { clockOf, fmtDur } from './score'
 
 /**
  * Giờ trung bình của các mốc giờ quanh nửa đêm (23:30 và 00:30 trung bình là 00:00, không phải 12:00).
