@@ -52,6 +52,16 @@ const DEFS: Omit<Feature, 'Page'>[] = [
     ],
   },
   {
+    id: 'stats', title: 'Thống kê', icon: '📊', path: '/stats', tone: 'blue', section: 'together',
+    description: 'Hôm nay làm được mấy thói quen, chuỗi ngày và lịch sử của bạn.',
+    load: () => import('@/features/habit/StatsPage'), nav: -1, requiresAuth: true,
+    intro: [
+      '📊 Xem hôm nay bạn đã làm được mấy thói quen.',
+      '🗓️ Lưới ngày tổng hợp mọi nhóm, ngày nào chăm nhất trong tuần.',
+      '🔥 Chuỗi ngày và tỉ lệ hoàn thành từng thói quen.',
+    ],
+  },
+  {
     id: 'people', title: 'Sổ người', icon: '👥', path: '/people', tone: 'blue', section: 'practice',
     description: 'Ghi nhớ điều người khác kể và chuẩn bị trước khi gặp.',
     load: () => import('@/features/people/PeoplePage'), nav: 3, defaultEnabled: false,

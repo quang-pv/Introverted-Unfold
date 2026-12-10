@@ -34,7 +34,11 @@ export default function FeatureFlagsProvider({ children }: { children: ReactNode
     const visible = FEATURES.filter((f) => isVisible(f, flags, isAdmin))
     const ids = new Set(visible.map((f) => f.id))
     const ready = !available || loadedFor === who
-    return { flags, isOn: (id) => ids.has(id), visible, nav: navFeatures(FEATURES, flags, isAdmin), reload, ready }
+    // Quản trị viên mở được mọi tính năng (để kiểm tra trước khi bật cho người khác),
+    // nhưng thanh dưới và trang đầu vẫn theo cờ của chính họ.
+    const openable = isAdmin ? FEATURES : visible
+    const canOpen = (id: string) => isAdmin || ids.has(id)
+    return { flags, isOn: (id) => ids.has(id), visible, openable, canOpen, nav: navFeatures(FEATURES, flags, isAdmin), reload, ready }
   }, [flags, isAdmin, reload, available, loadedFor, who])
 
   return <FeatureFlagsContext.Provider value={value}>{children}</FeatureFlagsContext.Provider>

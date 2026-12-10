@@ -11,6 +11,7 @@ import type { FlagMap } from '@/flags/resolve'
 import { globalFlags, listUsers, setAdmin, setGlobalFeature, setUserFeature, type AdminUser } from './api'
 import './admin.css'
 import { useRefresh } from '@/shared/refresh'
+import Loader from '@/shared/ui/Loader'
 
 type Tab = 'features' | 'users'
 
@@ -87,7 +88,7 @@ export default function AdminPage() {
       />
       {error && <p className="error">{error}</p>}
       {!global || !users ? (
-        <p className="muted">Đang tải…</p>
+        <Loader />
       ) : tab === 'features' ? (
         <FeaturesTab global={global} users={users} onToggle={(id, v) => act(() => setGlobalFeature(id, v), () => setGlobal((g) => ({ ...g, [id]: v })))} />
       ) : (

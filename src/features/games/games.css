@@ -94,3 +94,19 @@ button.end { display: block; margin: 22px auto 0; }
 .scale-cell.guess { outline: 3px solid var(--fg); outline-offset: 1px; }
 .scale-cell.secret.guess { outline-color: var(--accent); }
 button:disabled { opacity: 0.5; }
+
+/* Chọn ngẫu nhiên */
+.picker-stage {
+  min-height: 150px; margin: 8px 0 14px; padding: 18px; border-radius: 24px; display: flex; align-items: center; justify-content: center;
+  text-align: center; background: linear-gradient(150deg, #f08a3c, #f5b041); color: #fff; box-shadow: 0 6px 0 #c76a22;
+}
+.picker-name { font-size: 1.9rem; font-weight: 800; line-height: 1.2; word-break: break-word; }
+.picker-stage.spinning .picker-name { opacity: 0.85; }
+.picker-stage.done .picker-name { animation: picker-pop 0.4s ease-out; font-size: 2.4rem; }
+@keyframes picker-pop { 0% { transform: scale(0.4); } 70% { transform: scale(1.15); } 100% { transform: scale(1); } }
+.picker-order { margin: 0; padding-left: 1.6em; text-align: left; font-size: 1.2rem; font-weight: 800; line-height: 1.7; }
+.picker-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.picker-actions .big { margin: 0; }
+.picker-toggle { display: flex; align-items: center; gap: 10px; margin: 14px 0 4px; font-weight: 600; min-height: 44px; }
+.picker-toggle input { width: 22px; height: 22px; accent-color: var(--accent); }
+.picker-picked .link { padding: 0; min-height: 0; }

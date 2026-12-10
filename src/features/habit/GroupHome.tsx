@@ -7,11 +7,13 @@ import {
   todayNotes, undoCheckIn, vnHour, vnToday, type Group, type MemberStat, type Role,
 } from './api'
 import GroupSettings from './GroupSettings'
+import HabitCard from './HabitCard'
+import { habitColor, heatStart } from './look'
 import InviteQR from './InviteQR'
+import Loader from '@/shared/ui/Loader'
 import { useRefresh } from '@/shared/refresh'
 
 const MEDALS = ['🥇', '🥈', '🥉']
-const WEEKDAYS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN']
 
 function monthOf(day: string, offset: number) {
   const [y, m] = day.split('-').map(Number)
@@ -48,9 +50,9 @@ export default function GroupHome({ group, role, me, onBack, onChanged, onLeft }
   const [error, setError] = useState('')
   const [settings, setSettings] = useState(false)
   const [showIdle, setShowIdle] = useState(false)
-  const [copied, setCopied] = useState(false)
   const [noteOpen, setNoteOpen] = useState(false)
-  const [showQr, setShowQr] = useState(false)
+  const [showShare, setShowShare] = useState(false)
+  const [copiedWhat, setCopiedWhat] = useState<'' | 'code' | 'link'>('')
 
   const thisMonth = monthOf(today, 0)
 
@@ -58,7 +60,7 @@ export default function GroupHome({ group, role, me, onBack, onChanged, onLeft }
     try {
       const [s, days, n, f] = await Promise.all([
         groupStats(group.id, month),
-        myDays(group.id, me.id, monthOf(today, -1)),
+        myDays(group.id, me.id, heatStart(today, 20)),
         todayNotes(group.id),
         groupFundTotal(group.id),
       ])
@@ -114,16 +116,19 @@ export default function GroupHome({ group, role, me, onBack, onChanged, onLeft }
       award('habitCheckin', XP.habitCheckin, `Điểm danh: ${group.habit_name}`, `habit:${group.id}:${r.day}`)
     })
 
+  const link = inviteLink(group.invite_code)
+  const shareText = `Vào nhóm "${group.name}" cùng giữ thói quen ${group.habit_emoji} ${group.habit_name} nhé! Mã nhóm: ${group.invite_code}`
+
+  async function copy(what: 'code' | 'link') {
+    await navigator.clipboard?.writeText(what === 'code' ? group.invite_code : `${shareText}\n${link}`).catch(() => {})
+    setCopiedWhat(what)
+    navigator.vibrate?.(15)
+    setTimeout(() => setCopiedWhat(''), 1800)
+  }
+
   async function share() {
-    const url = inviteLink(group.invite_code)
-    const text = `Vào nhóm "${group.name}" cùng giữ thói quen ${group.habit_emoji} ${group.habit_name} nhé! Mã nhóm: ${group.invite_code}`
-    if (navigator.share) {
-      await navigator.share({ title: group.name, text, url }).catch(() => {})
-    } else {
-      await navigator.clipboard.writeText(`${text}\n${url}`)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
-    }
+    if (navigator.share) await navigator.share({ title: group.name, text: shareText, url: link }).catch(() => {})
+    else await copy('link')
   }
 
   const ranked = useMemo(() => rank(stats ?? []), [stats])
@@ -131,6 +136,7 @@ export default function GroupHome({ group, role, me, onBack, onChanged, onLeft }
   const idle = ranked.filter((s) => s.done === 0)
   const me_ = stats?.find((s) => s.user_id === me.id)
   const todayCount = stats?.filter((s) => s.checked_today).length ?? 0
+  const monthCount = [...mine].filter((d) => d.startsWith(today.slice(0, 7))).length
 
   if (settings) {
     return (
@@ -151,33 +157,27 @@ export default function GroupHome({ group, role, me, onBack, onChanged, onLeft }
       <div className="group-bar">
         <button className="icon-btn" onClick={onBack} aria-label="Nhóm của tôi">‹</button>
         <span className="group-bar-name">{group.name}</span>
+        <button className="icon-btn accent" onClick={() => setShowShare(true)} aria-label="Mời bạn vào nhóm"><ShareIcon /></button>
         <button className="icon-btn" onClick={() => setSettings(true)} aria-label={role === 'owner' ? 'Cài đặt' : 'Thông tin'}>⚙️</button>
       </div>
 
-      <div className={`checkin${doneToday ? ' done' : ''}`}>
-        <div className="checkin-top">
-          <span className="checkin-emoji" aria-hidden="true">{group.habit_emoji}</span>
-          <span className="checkin-text">
-            <b className="checkin-habit">{group.habit_name}</b>
-            <span className="checkin-sub">
-              {doneToday ? 'Đã xong ✓' : 'Chưa điểm danh'}
-              {me_ && me_.current_streak > 0 && ` · 🔥 ${me_.current_streak} ngày`}
-              {me_ && me_.best_streak > me_.current_streak && ` · kỷ lục ${me_.best_streak}`}
-            </span>
-          </span>
-          <button
-            className="checkin-btn"
-            disabled={busy || doneToday}
-            onClick={() => doCheckIn()}
-            aria-label={doneToday ? 'Đã điểm danh hôm nay' : 'Điểm danh hôm nay'}
-          >
-            {busy ? '…' : doneToday ? '✓' : 'Điểm\ndanh'}
-          </button>
+      <HabitCard
+        emoji={group.habit_emoji}
+        title={group.habit_name}
+        subtitle={doneToday ? 'Đã xong hôm nay' : 'Chưa điểm danh hôm nay'}
+        color={habitColor(group.id)}
+        days={mine}
+        today={today}
+        done={doneToday}
+        busy={busy}
+        onCheck={() => doCheckIn()}
+      >
+        <div className="hk-stats">
+          <span><b>{me_?.current_streak ?? 0}</b> chuỗi hiện tại</span>
+          <span><b>{me_?.best_streak ?? 0}</b> dài nhất</span>
+          <span><b>{monthCount}</b> ngày tháng này</span>
         </div>
-
-        <Week days={mine} today={today} />
-
-        {!doneToday && (noteOpen ? (
+        {!doneToday && noteOpen && (
           <input
             className="checkin-note"
             placeholder="Ghi chú ngắn: chạy 3km…"
@@ -186,28 +186,39 @@ export default function GroupHome({ group, role, me, onBack, onChanged, onLeft }
             value={note}
             onChange={(e) => setNote(e.target.value)}
           />
-        ) : null)}
+        )}
         <div className="checkin-actions">
           {!doneToday && !noteOpen && <button className="link" onClick={() => setNoteOpen(true)}>✏️ Thêm ghi chú</button>}
           {canBackfill && <button className="link" disabled={busy} onClick={() => doCheckIn(true)}>↩︎ Bù hôm qua</button>}
           {doneToday && <button className="link" disabled={busy} onClick={() => act(() => undoCheckIn(group.id))}>Huỷ điểm danh</button>}
         </div>
-      </div>
+      </HabitCard>
       {error && <p className="error">{error}</p>}
 
+      {stats && stats.length <= 1 && (
+        <button className="invite-banner" onClick={() => setShowShare(true)}>
+          <span className="invite-banner-icon">👋</span>
+          <span>
+            <b>Nhóm mới có mình bạn</b>
+            <span>Mời bạn bè vào để cùng giữ thói quen</span>
+          </span>
+          <span className="invite-banner-go">Mời</span>
+        </button>
+      )}
+
       <h3 className="sec-title">Hôm nay · {todayCount}/{stats?.length ?? 0} người</h3>
-      <div className="today-faces">
-        {ranked.filter((s) => s.checked_today).map((s) => (
-          <div key={s.user_id} className="face">
-            <span className="face-avatar">{s.avatar}</span>
-            <span className="face-text">
-              <span className="face-name">{s.display_name}</span>
-              {notes[s.user_id] && <span className="face-note">{notes[s.user_id]}</span>}
+      <ul className="today-list">
+        {[...ranked].sort((x, y) => Number(y.checked_today) - Number(x.checked_today)).map((s) => (
+          <li key={s.user_id} className={s.checked_today ? 'today-item done' : 'today-item'}>
+            <span className="today-avatar">{s.avatar}</span>
+            <span className="today-text">
+              <span className="today-name">{s.display_name}{s.user_id === me.id && <span className="muted"> (bạn)</span>}</span>
+              <span className="today-note">{s.checked_today ? (notes[s.user_id] || 'Đã điểm danh') : 'Chưa điểm danh'}</span>
             </span>
-          </div>
+            <span className="today-tick" style={{ '--hc': habitColor(group.id) } as React.CSSProperties}>{s.checked_today ? '✓' : ''}</span>
+          </li>
         ))}
-        {todayCount === 0 && <p className="muted">Chưa ai điểm danh. Bạn mở hàng nhé!</p>}
-      </div>
+      </ul>
 
       {group.fund_mode !== 'off' && (
         <div className="fund-card">
@@ -227,21 +238,25 @@ export default function GroupHome({ group, role, me, onBack, onChanged, onLeft }
           <button className="chip" disabled={month >= thisMonth} onClick={() => setMonth((m) => monthOf(m, 1))} aria-label="Tháng sau">›</button>
         </div>
       </div>
-      {!stats && <p className="muted">Đang tải…</p>}
+      {!stats && <Loader />}
       <ol className="board">
         {active.map((s, i) => (
           <li key={s.user_id} className={`board-row${s.user_id === me.id ? ' me' : ''}`}>
             <span className="board-rank">{MEDALS[i] ?? i + 1}</span>
             <span className="board-avatar">{s.avatar}</span>
             <span className="board-main">
-              <span className="board-name">{s.display_name}{s.role !== 'member' && <span className="tag">{s.role === 'owner' ? 'Chủ nhóm' : 'Thủ quỹ'}</span>}</span>
-              <span className="board-bar"><span style={{ width: `${Math.round(s.rate * 100)}%` }} /></span>
+              <span className="board-top">
+                <span className="board-name">{s.display_name}</span>
+                {s.role !== 'member' && <span className="tag">{s.role === 'owner' ? 'Chủ nhóm' : 'Thủ quỹ'}</span>}
+                <span className="board-rate">{Math.round(Math.min(1, s.rate) * 100)}%</span>
+              </span>
+              <span className="board-bar"><span style={{ width: `${Math.round(Math.min(1, s.rate) * 100)}%` }} /></span>
               <span className="board-meta">
-                {s.done}/{s.eligible} ngày · 🔥 {s.current_streak}
-                {group.fund_mode !== 'off' && ` · ${money(s.fund_month)}`}
+                <span>📅 {s.done}/{s.eligible} ngày</span>
+                <span>🔥 {s.current_streak} ngày liền</span>
+                {group.fund_mode !== 'off' && <span>💝 {money(s.fund_month)}</span>}
               </span>
             </span>
-            <span className="board-rate">{Math.round(s.rate * 100)}%</span>
           </li>
         ))}
       </ol>
@@ -255,42 +270,45 @@ export default function GroupHome({ group, role, me, onBack, onChanged, onLeft }
         <p className="muted">{idle.map((s) => `${s.avatar} ${s.display_name}`).join(' · ')}</p>
       )}
 
-      <div className="card invite">
-        <p><b>Rủ thêm bạn</b> · Mã nhóm <span className="code selectable">{group.invite_code}</span></p>
-        {showQr && (
-          <>
-            <InviteQR code={group.invite_code} />
-            <p className="muted">Bạn bè mở app → Thói quen → 📷 Quét mã QR, hoặc quét bằng camera điện thoại.</p>
-          </>
-        )}
-        <div className="invite-actions">
-          <button className="big light" onClick={() => setShowQr((v) => !v)}>{showQr ? 'Ẩn mã QR' : '🔳 Hiện mã QR'}</button>
-          <button className="big light" onClick={share}>{copied ? 'Đã chép ✓' : '📨 Gửi link'}</button>
+      <button className="big light invite-bottom" onClick={() => setShowShare(true)}>👋 Mời bạn vào nhóm</button>
+
+      {showShare && (
+        <div className="sheet-backdrop" onClick={() => setShowShare(false)}>
+          <div className="sheet" role="dialog" aria-label="Mời bạn vào nhóm" onClick={(e) => e.stopPropagation()}>
+            <div className="sheet-grip" />
+            <div className="sheet-head">
+              <b>Mời bạn vào “{group.name}”</b>
+              <button className="icon-btn" onClick={() => setShowShare(false)} aria-label="Đóng">✕</button>
+            </div>
+            <button className="big share-main" onClick={share}><ShareIcon /> Gửi link mời</button>
+            <div className="share-grid">
+              <button className="share-tile" onClick={() => copy('code')}>
+                <span className="share-tile-label">Mã nhóm</span>
+                <span className="share-code">{group.invite_code}</span>
+                <span className="share-tile-hint">{copiedWhat === 'code' ? 'Đã chép ✓' : 'Chạm để chép'}</span>
+              </button>
+              <button className="share-tile" onClick={() => copy('link')}>
+                <span className="share-tile-label">Link mời</span>
+                <span className="share-link">🔗</span>
+                <span className="share-tile-hint">{copiedWhat === 'link' ? 'Đã chép ✓' : 'Chạm để chép'}</span>
+              </button>
+            </div>
+            <div className="share-qr">
+              <InviteQR code={group.invite_code} />
+              <p className="muted">Bạn bè quét bằng camera điện thoại, hoặc mở app → Thói quen → 📷</p>
+            </div>
+          </div>
         </div>
-      </div>
+      )}
     </section>
   )
 }
 
-// Tuần này của riêng mình (T2 → CN): chấm xanh là ngày đã điểm danh
-function Week({ days, today }: { days: Set<string>; today: string }) {
-  const [y, m, d] = today.split('-').map(Number)
-  const now = new Date(Date.UTC(y, m - 1, d))
-  const monday = new Date(now)
-  monday.setUTCDate(d - ((now.getUTCDay() + 6) % 7))
-  const week = Array.from({ length: 7 }, (_, i) => {
-    const t = new Date(monday)
-    t.setUTCDate(monday.getUTCDate() + i)
-    return t.toISOString().slice(0, 10)
-  })
+function ShareIcon() {
   return (
-    <div className="week" aria-label="Tuần này">
-      {week.map((day, i) => (
-        <span key={day} className={`week-day${days.has(day) ? ' on' : ''}${day === today ? ' now' : ''}${day > today ? ' future' : ''}`}>
-          <span className="week-label">{WEEKDAYS[i]}</span>
-          <span className="week-dot">{days.has(day) ? '✓' : Number(day.slice(8))}</span>
-        </span>
-      ))}
-    </div>
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 15V3M7 8l5-5 5 5" />
+      <path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" />
+    </svg>
   )
 }

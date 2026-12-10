@@ -5,12 +5,14 @@ import TalkCards from './TalkCards'
 import PromptGame from './PromptGame'
 import Spy from './Spy'
 import Scale from './Scale'
+import Picker from './Picker'
 
 const NAMES_KEY = 'noi-chuyen.group-names'
 
-type GameId = 'talk' | 'spy' | 'mostLikely' | 'wouldRather' | 'sync' | 'scale'
+type GameId = 'talk' | 'spy' | 'mostLikely' | 'wouldRather' | 'sync' | 'scale' | 'picker'
 
 const GAMES: { id: GameId; icon: string; name: string; desc: string; players: string; minNames?: number; tone: string }[] = [
+  { id: 'picker', icon: '🎯', name: 'Chọn ngẫu nhiên', desc: 'Quay tên để chọn ai làm trước, hoặc xếp thứ tự cả nhóm.', players: '2+ người có tên · 1 phút', tone: 'orange' },
   { id: 'talk', icon: '💬', name: 'Thẻ trò chuyện', desc: 'Câu hỏi từ nhẹ đến sâu, lần lượt từng người.', players: '2+ người · 15 phút', tone: 'green' },
   { id: 'mostLikely', icon: '👉', name: 'Ai dễ… nhất?', desc: 'Cùng chỉ tay một lúc, rồi người bị chỉ kể chuyện.', players: '3+ người · 10 phút', tone: 'orange' },
   { id: 'wouldRather', icon: '⚖️', name: 'Bạn chọn bên nào?', desc: 'Hai lựa chọn khó, mỗi phe bảo vệ ý mình.', players: '2+ người · 10 phút', tone: 'purple' },
@@ -53,6 +55,7 @@ export default function GamesPage() {
   if (game === 'talk') return <TalkCards names={names} onExit={exit} />
   if (game === 'spy') return <Spy names={names} onExit={exit} />
   if (game === 'scale') return <Scale names={names} onExit={exit} />
+  if (game === 'picker') return <Picker names={names} onNames={saveNames} onExit={exit} />
   if (game) return <PromptGame key={game} kind={game} onExit={exit} />
 
   return (

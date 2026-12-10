@@ -3,7 +3,13 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useAuth } from '@/auth/context'
 import { errText } from '@/lib/supabase'
-import { createGroup, joinGroup, myGroups, type Group, type Role } from './api'
+import { XP, award } from '@/core/progress'
+import { checkIn, createGroup, joinGroup, myDays, myGroups, vnToday, type Group, type Role } from './api'
+import HabitCard from './HabitCard'
+import Loader from '@/shared/ui/Loader'
+import { habitColor, heatStart } from './look'
+
+const LIST_WEEKS = 24
 import GroupHome from './GroupHome'
 import ScanQR from './ScanQR'
 import './habit.css'
@@ -27,7 +33,7 @@ function takeJoinCode(): string | null {
 export default function HabitPage() {
   const { profile } = useAuth()
   const [joining] = useState(takeJoinCode)
-  if (!profile) return <p className="muted">Đang tải hồ sơ…</p>
+  if (!profile) return <Loader />
   return <Groups key={profile.id} joining={joining} />
 }
 
@@ -37,6 +43,8 @@ function Groups({ joining }: { joining: string | null }) {
   const [groups, setGroups] = useState<(Group & { role: Role })[] | null>(null)
   const [current, setCurrent] = useState<string | null>(() => localStorage.getItem(LAST_GROUP))
   const [error, setError] = useState('')
+  const [daysBy, setDaysBy] = useState<Record<string, Set<string>>>({})
+  const [checking, setChecking] = useState<string | null>(null)
 
   const load = useCallback(async () => {
     try {
@@ -51,7 +59,12 @@ function Groups({ joining }: { joining: string | null }) {
           setError(errText(e))
         }
       }
-      setGroups(await myGroups(userId))
+      const gs = await myGroups(userId)
+      // Ngày đã điểm danh của mình trong từng nhóm, để vẽ lưới và nút ✓ ngay trên danh sách
+      const since = heatStart(vnToday(), LIST_WEEKS)
+      const days = await Promise.all(gs.map((g) => myDays(g.id, userId, since)))
+      setDaysBy(Object.fromEntries(gs.map((g, i) => [g.id, days[i]])))
+      setGroups(gs)
     } catch (e) {
       setError(errText(e))
     }
@@ -79,6 +92,21 @@ function Groups({ joining }: { joining: string | null }) {
     }
   }
 
+  // Điểm danh nhanh ngay trên danh sách (không ghi chú). Muốn ghi chú hay bù hôm qua thì mở nhóm.
+  async function quickCheck(g: Group) {
+    setChecking(g.id)
+    try {
+      const r = await checkIn(g.id, '', false)
+      navigator.vibrate?.([20, 40, 20])
+      award('habitCheckin', XP.habitCheckin, `Điểm danh: ${g.habit_name}`, `habit:${g.id}:${r.day}`)
+      setDaysBy((m) => ({ ...m, [g.id]: new Set(m[g.id]).add(r.day) }))
+    } catch (e) {
+      setError(errText(e))
+    } finally {
+      setChecking(null)
+    }
+  }
+
   function open(id: string | null) {
     setCurrent(id)
     if (id) localStorage.setItem(LAST_GROUP, id)
@@ -87,9 +115,10 @@ function Groups({ joining }: { joining: string | null }) {
   }
 
   if (!groups) {
-    return error ? <p className="error">{error}</p> : <p className="muted">Đang tải nhóm…</p>
+    return error ? <p className="error">{error}</p> : <Loader />
   }
 
+  const today = vnToday()
   const group = groups.find((g) => g.id === current)
   if (group) {
     return (
@@ -98,7 +127,7 @@ function Groups({ joining }: { joining: string | null }) {
         group={group}
         role={group.role}
         me={profile}
-        onBack={() => open(null)}
+        onBack={() => { open(null); load() }}
         onChanged={load}
         onLeft={() => { open(null); load() }}
       />
@@ -133,19 +162,27 @@ function Groups({ joining }: { joining: string | null }) {
       {panel === 'create' && <CreateForm onCreated={(g) => { setPanel(null); open(g.id); load() }} onClose={() => setPanel(null)} />}
       {joinError && <p className="error">{joinError}</p>}
       {groups.length > 0 && (
-        <ul className="list cards">
-          {groups.map((g) => (
-            <li key={g.id}>
-              <button className="row group-row" onClick={() => open(g.id)}>
-                <span className="group-emoji">{g.habit_emoji}</span>
-                <span>
-                  <b>{g.name}</b>
-                  <span className="muted block">{g.habit_name}</span>
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
+        <div className="hk-list">
+          {groups.map((g) => {
+            const days = daysBy[g.id] ?? new Set<string>()
+            return (
+              <HabitCard
+                key={g.id}
+                emoji={g.habit_emoji}
+                title={g.habit_name}
+                subtitle={g.name}
+                color={habitColor(g.id)}
+                days={days}
+                today={today}
+                weeks={LIST_WEEKS}
+                done={days.has(today)}
+                busy={checking === g.id}
+                onCheck={() => quickCheck(g)}
+                onOpen={() => open(g.id)}
+              />
+            )
+          })}
+        </div>
       )}
       {groups.length === 0 && !panel && (
         <div className="card empty-groups">

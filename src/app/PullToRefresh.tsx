@@ -86,7 +86,13 @@ export default function PullToRefresh() {
       aria-live="polite"
       aria-label={busy ? 'Đang làm mới' : ready ? 'Thả ra để làm mới' : undefined}
     >
-      <span className="ptr-icon" style={busy ? undefined : { transform: `rotate(${pull * 3}deg)` }}>⟳</span>
+      {/* Vẽ bằng SVG có tâm đúng giữa khung (ký tự ⟳ của font bị lệch tâm nên xoay bị lắc) */}
+      <svg className="ptr-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"
+        style={busy ? undefined : { transform: `rotate(${pull * 3}deg)` }}>
+        <path d="M12 4a8 8 0 1 0 8 8" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
+        <path d="M20 4v5h-5" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"
+          style={{ opacity: ready || busy ? 0 : 1 }} />
+      </svg>
     </div>
   )
 }

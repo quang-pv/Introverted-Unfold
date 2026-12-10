@@ -8,6 +8,10 @@ export interface FeatureFlags {
   isOn: (id: string) => boolean
   /** Toàn bộ tính năng đang hiện, theo thứ tự trong danh sách */
   visible: Feature[]
+  /** Mở được trang này không: tính năng đang hiện, hoặc người dùng là quản trị viên (mở được mọi tính năng) */
+  canOpen: (id: string) => boolean
+  /** Mọi tính năng người này mở được, kể cả tính năng đang ẩn với họ (chỉ khác `visible` với quản trị viên) */
+  openable: Feature[]
   /** Các mục trên thanh dưới */
   nav: Feature[]
   reload: () => Promise<void>

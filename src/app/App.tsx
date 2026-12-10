@@ -9,6 +9,7 @@ import Explore from './Explore'
 import FeatureRoute from './FeatureRoute'
 import Home from './Home'
 import { FEATURES } from './features'
+import Loader from '@/shared/ui/Loader'
 import '@/styles/index.css'
 
 export default function App() {
@@ -18,7 +19,7 @@ export default function App() {
     seedIfEmpty().then(() => setReady(true))
   }, [])
 
-  if (!ready) return <p className="muted pad">Đang tải...</p>
+  if (!ready) return <Loader full />
 
   return (
     <AuthProvider>

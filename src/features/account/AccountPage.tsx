@@ -6,6 +6,7 @@ import { useAuth } from '@/auth/context'
 import SignInCard from '@/auth/SignInCard'
 import { errText } from '@/lib/supabase'
 import { APP_NAME, APP_TAGLINE } from '@/app/brand'
+import Loader from '@/shared/ui/Loader'
 
 const AVATARS = ['🙂', '😎', '🐱', '🐶', '🦊', '🐼', '🐸', '🦁', '🐯', '🐧', '🌻', '⚡']
 
@@ -33,7 +34,7 @@ export default function AccountPage() {
     )
   }
 
-  if (!profile) return <p className="muted">Đang tải hồ sơ…</p>
+  if (!profile) return <Loader />
 
   return (
     <section>

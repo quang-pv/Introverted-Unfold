@@ -67,3 +67,11 @@ button.google { color: var(--fg); display: flex; align-items: center; justify-co
 .brand-hero b { display: block; font-size: 1.2rem; }
 .brand-tagline { display: block; color: #d61f1f; font-weight: 700; font-size: 0.85rem; letter-spacing: 0.04em; }
 .signin-logo { display: block; width: min(70%, 260px); margin: 0 auto 8px; border-radius: 24px; }
+
+/* Khám phá của quản trị viên: tính năng đang ẩn với chính họ vẫn mở được, có nhãn "Đang ẩn" */
+.feature-tile { position: relative; }
+.feature-tile.hidden-for-me { opacity: 0.75; }
+.feature-hidden-tag {
+  position: absolute; top: 10px; right: 10px; padding: 2px 8px; border-radius: 999px;
+  background: rgba(0, 0, 0, 0.35); color: #fff; font-size: 0.7rem; font-weight: 800;
+}
