@@ -11,6 +11,7 @@ import HabitCard from './HabitCard'
 import { habitColor, heatStart } from './look'
 import InviteQR from './InviteQR'
 import Loader from '@/shared/ui/Loader'
+import { readCache, writeCache } from '@/shared/cache'
 import { useRefresh } from '@/shared/refresh'
 
 const MEDALS = ['🥇', '🥈', '🥉']
@@ -41,10 +42,13 @@ interface Props {
 export default function GroupHome({ group, role, me, onBack, onChanged, onLeft }: Props) {
   const today = vnToday()
   const [month, setMonth] = useState(() => monthOf(today, 0))
-  const [stats, setStats] = useState<MemberStat[] | null>(null)
-  const [mine, setMine] = useState<Set<string>>(new Set())
-  const [notes, setNotes] = useState<Record<string, string>>({})
-  const [fundTotal, setFundTotal] = useState(0)
+  type Cached = { stats: MemberStat[]; mine: Set<string>; notes: Record<string, string>; fundTotal: number }
+  const cacheKey = `${me.id}:group:${group.id}`
+  const [cached] = useState(() => readCache<Cached>(cacheKey))
+  const [stats, setStats] = useState<MemberStat[] | null>(cached?.stats ?? null)
+  const [mine, setMine] = useState<Set<string>>(cached?.mine ?? new Set())
+  const [notes, setNotes] = useState<Record<string, string>>(cached?.notes ?? {})
+  const [fundTotal, setFundTotal] = useState(cached?.fundTotal ?? 0)
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -68,11 +72,13 @@ export default function GroupHome({ group, role, me, onBack, onChanged, onLeft }
       setMine(days)
       setNotes(n)
       setFundTotal(f)
+      // Chỉ lưu tháng hiện tại: đó là màn hình hiện ra khi mở nhóm
+      if (month === monthOf(today, 0)) writeCache(cacheKey, { stats: s, mine: days, notes: n, fundTotal: f })
       setError('')
     } catch (e) {
       setError(errText(e))
     }
-  }, [group.id, me.id, month, today])
+  }, [group.id, me.id, month, today, cacheKey])
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- tải dữ liệu từ máy chủ

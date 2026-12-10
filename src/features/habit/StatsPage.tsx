@@ -9,6 +9,7 @@ import { useRefresh } from '@/shared/refresh'
 import { groupStats, myDays, myGroups, vnToday, type Group, type MemberStat } from './api'
 import Heatmap from '@/shared/ui/Heatmap'
 import Loader from '@/shared/ui/Loader'
+import { readCache, writeCache } from '@/shared/cache'
 import { addDays, habitColor, heatStart, mondayOf } from './look'
 import './habit.css'
 
@@ -26,9 +27,10 @@ export default function StatsPage() {
   const { profile } = useAuth()
   const navigate = useNavigate()
   const today = vnToday()
-  const [rows, setRows] = useState<Row[] | null>(null)
-  const [error, setError] = useState('')
   const userId = profile?.id
+  const cacheKey = `${userId}:stats`
+  const [rows, setRows] = useState<Row[] | null>(() => (userId ? readCache<Row[]>(cacheKey) : null))
+  const [error, setError] = useState('')
 
   const load = useCallback(async () => {
     if (!userId) return
@@ -42,11 +44,12 @@ export default function StatsPage() {
         }),
       )
       setRows(data)
+      writeCache(cacheKey, data)
       setError('')
     } catch (e) {
       setError(errText(e))
     }
-  }, [userId, today])
+  }, [userId, today, cacheKey])
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- tải dữ liệu từ máy chủ
@@ -56,8 +59,7 @@ export default function StatsPage() {
 
   const sum = useMemo(() => summarize(rows ?? [], today), [rows, today])
 
-  if (error) return <p className="error">{error}</p>
-  if (!rows) return <Loader />
+  if (!rows) return error ? <p className="error">{error}</p> : <Loader />
   if (rows.length === 0) {
     return (
       <div className="card empty-groups">

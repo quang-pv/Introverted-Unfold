@@ -6,6 +6,8 @@ import { useRefresh } from '@/shared/refresh'
 import { addDays, heatStart, vnToday } from '@/shared/days'
 import Heatmap from '@/shared/ui/Heatmap'
 import Loader from '@/shared/ui/Loader'
+import { readCache, writeCache } from '@/shared/cache'
+import { useAuth } from '@/auth/context'
 import Segmented from '@/shared/ui/Segmented'
 import { listSleep, type SleepLog } from './api'
 import { QUALITY, avgClock, clockOf, dayLabel, fmtDur, goalStreak } from './calc'
@@ -20,7 +22,8 @@ type Goal = (typeof GOALS)[number]
 
 export default function SleepPage() {
   const today = vnToday()
-  const [logs, setLogs] = useState<SleepLog[] | null>(null)
+  const cacheKey = `${useAuth().profile?.id ?? 'me'}:sleep`
+  const [logs, setLogs] = useState<SleepLog[] | null>(() => readCache<SleepLog[]>(cacheKey))
   const [error, setError] = useState('')
   const [editing, setEditing] = useState<string | null>(null) // ngày đang sửa
   const [goal, setGoal] = useState<Goal>(() => (localStorage.getItem(GOAL_KEY) as Goal) || '8')
@@ -28,12 +31,14 @@ export default function SleepPage() {
 
   const load = useCallback(async () => {
     try {
-      setLogs(await listSleep(heatStart(today, WEEKS)))
+      const l = await listSleep(heatStart(today, WEEKS))
+      setLogs(l)
+      writeCache(cacheKey, l)
       setError('')
     } catch (e) {
       setError(errText(e))
     }
-  }, [today])
+  }, [today, cacheKey])
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- tải dữ liệu từ máy chủ
@@ -44,8 +49,7 @@ export default function SleepPage() {
   const byDay = useMemo(() => new Map((logs ?? []).map((l) => [l.day, l])), [logs])
   const minutesByDay = useMemo(() => new Map((logs ?? []).map((l) => [l.day, l.minutes])), [logs])
 
-  if (error) return <p className="error">{error}</p>
-  if (!logs) return <Loader />
+  if (!logs) return error ? <p className="error">{error}</p> : <Loader />
 
   const last = byDay.get(today)
   const week = Array.from({ length: 7 }, (_, i) => byDay.get(addDays(today, -i))).filter(Boolean) as SleepLog[]

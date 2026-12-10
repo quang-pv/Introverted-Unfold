@@ -7,6 +7,7 @@ import { XP, award } from '@/core/progress'
 import { checkIn, createGroup, joinGroup, myDays, myGroups, vnToday, type Group, type Role } from './api'
 import HabitCard from './HabitCard'
 import Loader from '@/shared/ui/Loader'
+import { readCache, writeCache } from '@/shared/cache'
 import { habitColor, heatStart } from './look'
 
 const LIST_WEEKS = 24
@@ -40,10 +41,13 @@ export default function HabitPage() {
 function Groups({ joining }: { joining: string | null }) {
   const profile = useAuth().profile!
   const userId = profile.id
-  const [groups, setGroups] = useState<(Group & { role: Role })[] | null>(null)
+  type Cached = { groups: (Group & { role: Role })[]; daysBy: Record<string, Set<string>> }
+  const cacheKey = `${userId}:habit-list`
+  const [cached] = useState(() => readCache<Cached>(cacheKey))
+  const [groups, setGroups] = useState<(Group & { role: Role })[] | null>(cached?.groups ?? null)
   const [current, setCurrent] = useState<string | null>(() => localStorage.getItem(LAST_GROUP))
   const [error, setError] = useState('')
-  const [daysBy, setDaysBy] = useState<Record<string, Set<string>>>({})
+  const [daysBy, setDaysBy] = useState<Record<string, Set<string>>>(cached?.daysBy ?? {})
   const [checking, setChecking] = useState<string | null>(null)
 
   const load = useCallback(async () => {
@@ -63,12 +67,14 @@ function Groups({ joining }: { joining: string | null }) {
       // Ngày đã điểm danh của mình trong từng nhóm, để vẽ lưới và nút ✓ ngay trên danh sách
       const since = heatStart(vnToday(), LIST_WEEKS)
       const days = await Promise.all(gs.map((g) => myDays(g.id, userId, since)))
-      setDaysBy(Object.fromEntries(gs.map((g, i) => [g.id, days[i]])))
+      const by = Object.fromEntries(gs.map((g, i) => [g.id, days[i]]))
+      setDaysBy(by)
       setGroups(gs)
+      writeCache(cacheKey, { groups: gs, daysBy: by })
     } catch (e) {
       setError(errText(e))
     }
-  }, [userId, joining])
+  }, [userId, joining, cacheKey])
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- tải dữ liệu từ máy chủ khi mở tab

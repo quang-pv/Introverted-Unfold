@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from '@/lib/supabase'
+import { clearCache, readCache, writeCache } from '@/shared/cache'
 import { getProfile, type Profile } from './api'
 import { AuthContext, type AuthState } from './context'
 
@@ -23,14 +24,27 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
       setProfile(null)
       return
     }
+    // Có hồ sơ lưu trên máy thì mở app ngay, không chờ máy chủ; bản mới về sẽ thay vào sau
+    const cached = readCache<Profile>(`${userId}:profile`)
+    if (cached) {
+      setProfile(cached)
+      setLoadedFor(userId)
+    }
     try {
-      setProfile(await getProfile(userId))
+      const p = await getProfile(userId)
+      setProfile(p)
+      if (p) writeCache(`${userId}:profile`, p)
     } catch {
       // Mất mạng: giữ hồ sơ cũ, lần sau mở app sẽ tải lại
     } finally {
       setLoadedFor(userId)
     }
   }, [userId])
+
+  // Đã đăng xuất: xoá dữ liệu đệm của người trước
+  useEffect(() => {
+    if (session === null) clearCache()
+  }, [session])
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- tải hồ sơ khi đổi người đăng nhập
