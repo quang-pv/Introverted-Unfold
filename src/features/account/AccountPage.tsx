@@ -8,7 +8,14 @@ import { errText } from '@/lib/supabase'
 import { APP_NAME, APP_TAGLINE } from '@/app/brand'
 import Loader from '@/shared/ui/Loader'
 
-const AVATARS = ['🙂', '😎', '🐱', '🐶', '🦊', '🐼', '🐸', '🦁', '🐯', '🐧', '🌻', '⚡']
+const AVATAR_SETS: { label: string; items: string[] }[] = [
+  { label: '😀 Mặt', items: ['🙂', '😎', '😄', '😊', '🥰', '😇', '🤓', '🧐', '😴', '🤗', '🥳', '😌', '🤠', '😜', '🙃', '😺', '🤖', '👻', '👽', '🤡', '💀', '🎃', '😈', '🥸'] },
+  { label: '🧑 Người', items: ['👦', '👧', '🧑', '👨', '👩', '🧔', '👱', '👩‍🦰', '👨‍🦱', '🧕', '👴', '👵', '🧑‍💻', '👩‍🍳', '🧑‍🎨', '👨‍🚀', '🧑‍🏫', '👩‍⚕️', '🦸', '🦹', '🧙', '🧚', '🥷', '🧜'] },
+  { label: '🐶 Thú', items: ['🐱', '🐶', '🦊', '🐼', '🐸', '🦁', '🐯', '🐧', '🐨', '🐻', '🐰', '🐹', '🐭', '🐮', '🐷', '🐵', '🦄', '🐲', '🐢', '🐙', '🦉', '🐝', '🦋', '🐳'] },
+  { label: '🌻 Thiên nhiên', items: ['🌻', '🌸', '🌷', '🌹', '🌵', '🌴', '🍀', '🍁', '🍄', '🌈', '☀️', '🌙', '⭐', '⚡', '🔥', '❄️', '🌊', '🌍', '🪐', '☁️', '🌋', '🏔️', '🌺', '🪴'] },
+  { label: '🍜 Đồ ăn', items: ['🍜', '🍕', '🍔', '🍣', '🍩', '🍰', '🧋', '☕', '🍵', '🍉', '🍓', '🍑', '🥑', '🥭', '🍌', '🍦', '🍪', '🥐', '🌮', '🍿', '🥥', '🍋', '🍇', '🍒'] },
+  { label: '⚽ Sở thích', items: ['⚽', '🏀', '🏸', '🎾', '🏊', '🚴', '🏃', '🧘', '🎮', '🎸', '🎧', '🎨', '📚', '📷', '✈️', '🚀', '🎲', '♟️', '🎯', '🏆', '💎', '🎁', '💡', '🪁'] },
+]
 
 export default function AccountPage() {
   const { available, session, profile, isAdmin } = useAuth()
@@ -70,6 +77,7 @@ function ProfileForm({ profile }: { profile: Profile }) {
   const [name, setName] = useState(profile.display_name)
   const [avatar, setAvatar] = useState(profile.avatar)
   const [status, setStatus] = useState('')
+  const [set, setSet] = useState(() => Math.max(0, AVATAR_SETS.findIndex((x) => x.items.includes(profile.avatar))))
 
   async function save(e: React.FormEvent) {
     e.preventDefault()
@@ -90,9 +98,16 @@ function ProfileForm({ profile }: { profile: Profile }) {
         <b>Tên hiển thị trong nhóm</b>
         <input value={name} maxLength={40} onChange={(e) => { setName(e.target.value); setStatus('') }} required />
       </label>
-      <b>Ảnh đại diện</b>
+      <b>Ảnh đại diện <span className="avatar-current">{avatar}</span></b>
+      <div className="avatar-sets" role="tablist">
+        {AVATAR_SETS.map((x, i) => (
+          <button type="button" role="tab" key={x.label} aria-selected={i === set} className={i === set ? 'chip on' : 'chip'} onClick={() => setSet(i)}>
+            {x.label}
+          </button>
+        ))}
+      </div>
       <div className="avatar-grid">
-        {AVATARS.map((a) => (
+        {AVATAR_SETS[set].items.map((a) => (
           <button type="button" key={a} className={a === avatar ? 'avatar-opt on' : 'avatar-opt'} aria-pressed={a === avatar} onClick={() => { setAvatar(a); setStatus('') }}>
             {a}
           </button>
