@@ -142,3 +142,38 @@ export function rank(stats: MemberStat[]): MemberStat[] {
 export function inviteLink(code: string) {
   return `${location.origin}/habit?join=${code}`
 }
+
+// --- Sổ quỹ: phải góp (tính từ điểm danh) và đã nộp (thủ quỹ ghi) ---
+export interface LedgerRow {
+  user_id: string
+  display_name: string
+  avatar: string
+  role: Role
+  owed: number
+  paid: number
+}
+export interface Payment {
+  id: number
+  user_id: string
+  amount: number
+  note: string | null
+  paid_on: string
+  recorded_by: string | null
+  created_at: string
+}
+export const groupLedger = (groupId: string) =>
+  rpc<LedgerRow[]>('group_fund_ledger', { p_group: groupId }).then((r) => r ?? [])
+
+export async function groupPayments(groupId: string): Promise<Payment[]> {
+  const { data, error } = await sb()
+    .from('fund_payments')
+    .select('id, user_id, amount, note, paid_on, recorded_by, created_at')
+    .eq('group_id', groupId)
+    .order('created_at', { ascending: false })
+  if (error) throw error
+  return (data ?? []) as Payment[]
+}
+export const recordPayment = (groupId: string, userId: string, amount: number, note: string) =>
+  rpc<Payment>('record_payment', { p_group: groupId, p_user: userId, p_amount: amount, p_note: note || null })
+export const deletePayment = (id: number) => rpc<void>('delete_payment', { p_id: id })
+export const canKeepFund = (role: Role) => role === 'owner' || role === 'treasurer'

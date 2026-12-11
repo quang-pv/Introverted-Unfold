@@ -12,6 +12,7 @@ import { habitColor, heatStart } from './look'
 import InviteQR from './InviteQR'
 import Loader from '@/shared/ui/Loader'
 import GroupSleep from './GroupSleep'
+import FundLedger from './FundLedger'
 import SleepSheet from './sleep/SleepSheet'
 import { readCache, writeCache } from '@/shared/cache'
 import { useRefresh } from '@/shared/refresh'
@@ -268,6 +269,7 @@ export default function GroupHome({ group, role, me, onBack, onChanged, onLeft, 
           {me_ && month === thisMonth && <p className="fund-mine">Phần của bạn tháng này: <b>{money(me_.fund_month)}</b></p>}
         </div>
       )}
+      <FundLedger group={group} role={role} meId={me.id} version={fundTotal} />
 
       <div className="board-head">
         <h3>Bảng xếp hạng</h3>
