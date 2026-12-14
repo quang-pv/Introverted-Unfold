@@ -26,9 +26,9 @@ export function reelTexts(g: SipGame, level: SipLevel, count: number): string[] 
   const pool = shuffle(ALL.filter((c) => c.text !== card.text && (level === 'fun' || !c.spicy))).slice(0, count - 1)
   const passing = pool.map((c) => {
     const [a, b] = shuffle(g.names.map((_, i) => i))
-    return fill(c.text, { ...g, a, b: b ?? a })
+    return cardText(c, { ...g, a: a ?? 0, b: b ?? a ?? 0 })
   })
-  return [...passing, fill(card.text, g)]
+  return [...passing, cardText(card, g)]
 }
 
 /** Lấy n thẻ cùng loại: ưu tiên thẻ chưa gặp ở ván trước; mức Vui luôn có một phần thẻ 🌶️ */
@@ -61,6 +61,7 @@ export function buildDeck(length: SipLength, level: SipLevel, seen: ReadonlySet<
 }
 
 export interface SipGame {
+  /** Trống nếu chơi không nhập tên */
   names: string[]
   deck: SipCard[]
   index: number
@@ -76,8 +77,19 @@ export interface SipGame {
 /** Thẻ có người đến lượt. Thẻ cả bàn thì không ai mất lượt. */
 export const isPersonal = (c: SipCard) => c.kind === 'dare' || c.kind === 'duel' || c.text.includes('{A}')
 
+/** Chỉ có một tên thì cũng không xoay lượt được, coi như chơi không tên */
+export const hasNames = (g: SipGame) => g.names.length >= 2
+
+/** Điền tên vào câu. Không có tên thì nói "bạn" và "người bên phải", viết hoa nếu đứng đầu câu. */
 export const fill = (text: string, g: SipGame) =>
-  text.replace(/\{([AB])\}/g, (_, k: string) => g.names[k === 'A' ? g.a : g.b])
+  text.replace(/\{([AB])\}/g, (_, k: string, at: number) => {
+    if (hasNames(g)) return g.names[k === 'A' ? g.a : g.b]
+    const word = k === 'A' ? 'bạn' : 'người bên phải'
+    const startsSentence = at === 0 || /[.?!] $/.test(text.slice(0, at))
+    return startsSentence ? word.charAt(0).toUpperCase() + word.slice(1) : word
+  })
+
+export const cardText = (c: SipCard, g: SipGame) => fill(hasNames(g) ? c.text : c.anon ?? c.text, g)
 
 export const current = (g: SipGame): SipCard | undefined => g.deck[g.index]
 
@@ -88,7 +100,7 @@ export const played = (g: SipGame) => g.deck.slice(0, g.index + 1).filter((c) =>
 
 // Chọn {B} là người được gọi ít nhất (trừ {A}), bằng nhau thì ngẫu nhiên
 function callPartner(g: SipGame): SipGame {
-  if (!current(g)?.text.includes('{B}') || g.names.length < 2) return g
+  if (!current(g)?.text.includes('{B}') || !hasNames(g)) return g
   const others = shuffle(g.names.map((_, i) => i).filter((i) => i !== g.a))
   const b = others.reduce((best, i) => (g.called[i] < g.called[best] ? i : best))
   return { ...g, b, called: g.called.map((n, i) => (i === b ? n + 1 : n)) }
@@ -103,8 +115,8 @@ export function next(g: SipGame): SipGame {
   const card = current(g)
   if (!card) return g
   let rule = g.rule
-  if (card.kind === 'rule') rule = { text: fill(card.text, g), left: RULE_CARDS }
+  if (card.kind === 'rule') rule = { text: cardText(card, g), left: RULE_CARDS }
   else if (card.kind !== 'rest' && rule) rule = rule.left > 1 ? { ...rule, left: rule.left - 1 } : null
-  const a = isPersonal(card) ? (g.a + 1) % g.names.length : g.a
+  const a = hasNames(g) && isPersonal(card) ? (g.a + 1) % g.names.length : g.a
   return callPartner({ ...g, index: g.index + 1, a, rule })
 }

@@ -1,5 +1,5 @@
 // Nội dung trò "Một ngụm". Sửa, thêm thẻ ở đây.
-// {A} là người đang đến lượt, {B} là một người khác do app gọi tên.
+// {A} là người đang đến lượt, {B} là một người khác do app gọi tên (chơi không nhập tên thì xem `anon`).
 // Nguyên tắc: mỗi lần 1 ngụm, uống gì cũng được, không có thẻ nào bắt uống nhiều hoặc chê ai.
 
 export type SipKind = 'table' | 'dare' | 'duel' | 'rule' | 'most' | 'rather' | 'rest'
@@ -7,6 +7,8 @@ export type SipKind = 'table' | 'dare' | 'duel' | 'rule' | 'most' | 'rather' | '
 export interface SipCard {
   kind: SipKind
   text: string
+  /** Câu dùng khi chơi không nhập tên; không có thì {A} thành "bạn", {B} thành "người bên phải" */
+  anon?: string
   /** Hai bên để chọn (Bạn chọn bên nào?) */
   sides?: [string, string]
   /** Chỉ có ở mức Vui */
@@ -98,10 +100,10 @@ const RULE: Omit<SipCard, 'kind'>[] = [
   { text: 'Ai uống cũng phải cầm cốc bằng tay không thuận.' },
   { text: 'Cấm nói tiếng Anh, kể cả "ok".' },
   { text: 'Câu nào cũng phải kết thúc bằng "ạ".' },
-  { text: '{A} là chủ trò. Khi {A} chạm mũi, mọi người làm theo. Ai làm sau cùng thì uống.', sip: 'Mỗi lần 1 ngụm.' },
-  { text: '{A} và {B} là một đội. Một người uống thì người kia uống cùng.', sip: 'Mỗi lần 1 ngụm. Ai không muốn thì thôi.' },
+  { text: '{A} là chủ trò. Khi {A} chạm mũi, mọi người làm theo. Ai làm sau cùng thì uống.', anon: 'Người rút thẻ này là chủ trò. Khi người đó chạm mũi, mọi người làm theo. Ai làm sau cùng thì uống.', sip: 'Mỗi lần 1 ngụm.' },
+  { text: '{A} và {B} là một đội. Một người uống thì người kia uống cùng.', anon: 'Người rút thẻ này và người ngồi bên phải là một đội. Một người uống thì người kia uống cùng.', sip: 'Mỗi lần 1 ngụm. Ai không muốn thì thôi.' },
   { text: 'Cấm chỉ tay vào người khác.' },
-  { text: '{A} tự đặt một luật cho cả bàn.' },
+  { text: '{A} tự đặt một luật cho cả bàn.', anon: 'Người rút thẻ này tự đặt một luật cho cả bàn.' },
 ]
 
 const REST: Omit<SipCard, 'kind'>[] = [

@@ -4,11 +4,10 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from 're
 import { XP, award } from '@/core/progress'
 import { useWakeLock } from '@/shared/useWakeLock'
 import { GameHeader } from './shared'
-import { buildDeck, createGame, current, fill, next, played, reelTexts, sipLine, type SipGame, type SipLength, type SipLevel } from './sipRules'
+import { buildDeck, cardText, createGame, current, fill, hasNames, next, played, reelTexts, sipLine, type SipGame, type SipLength, type SipLevel } from './sipRules'
 import type { SipCard, SipKind } from './sipCards'
 
 const ADULT_KEY = 'noi-chuyen.sip-adult'
-const MIN_PLAYERS = 3
 const XP_AFTER = 10 // chơi từ 10 thẻ mới tính là một buổi
 
 const REEL_COUNT = 22
@@ -17,6 +16,7 @@ const reduceMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)
 
 const RULES = [
   'Đặt điện thoại giữa bàn, lần lượt rút thẻ và làm theo. Thua thì uống 1 ngụm.',
+  'Không cần nhập tên: ai rút thẻ thì làm thẻ đó, rồi đến người bên phải. Có tên thì app gọi đến lượt từng người.',
   '"Uống" là uống gì cũng được: nước lọc, trà, nước ngọt đều tính.',
   'Không thích câu nào thì bấm "Đổi câu", không cần giải thích và không bị phạt.',
   'Thẻ "Chọn một người": không chọn lại người vừa bị chọn. Người được chọn có quyền từ chối.',
@@ -123,7 +123,6 @@ export default function Sip({ names, onExit }: { names: string[]; onExit: () => 
   }
 
   if (screen === 'setup' || !game) {
-    const enough = names.length >= MIN_PLAYERS
     return (
       <section>
         <GameHeader title="Một ngụm" onExit={onExit} rules={RULES} />
@@ -147,8 +146,7 @@ export default function Sip({ names, onExit }: { names: string[]; onExit: () => 
           ))}
         </div>
 
-        {!enough && <p className="muted">Cần ít nhất {MIN_PLAYERS} người có tên. Quay lại sảnh để thêm tên nhé.</p>}
-        <button className="big" disabled={!enough} onClick={start}>Bắt đầu</button>
+        <button className="big" onClick={start}>Bắt đầu</button>
       </section>
     )
   }
@@ -168,7 +166,7 @@ export default function Sip({ names, onExit }: { names: string[]; onExit: () => 
   }
 
   const look = LOOK[card.kind]
-  const turn = card.kind === 'dare' || card.kind === 'duel' ? ` · Lượt của ${names[game.a]}` : ''
+  const turn = card.kind === 'dare' || card.kind === 'duel' ? (hasNames(game) ? ` · Lượt của ${names[game.a]}` : ' · Người rút thẻ') : ''
   const isRest = card.kind === 'rest'
 
   return (
@@ -190,7 +188,7 @@ export default function Sip({ names, onExit }: { names: string[]; onExit: () => 
               <div className="side">{card.sides[1]}</div>
             </div>
           ) : (
-            <p className="deal-text">{fill(card.text, game)}</p>
+            <p className="deal-text">{cardText(card, game)}</p>
           )}
           <SipLine card={card} game={game} />
           {card.seconds && <Timer seconds={card.seconds} up={card.stopwatch} />}

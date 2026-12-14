@@ -19,7 +19,7 @@ const RULES = [
   'Sau 2 vòng, cả nhóm bàn và cùng chỉ vào người nghi là gián điệp.',
 ]
 
-export default function Spy({ names, onExit }: { names: string[]; onExit: () => void }) {
+export default function Spy({ names, onExit, onAddNames }: { names: string[]; onExit: () => void; onAddNames: () => void }) {
   const [phase, setPhase] = useState<'setup' | 'deal' | 'talk' | 'vote' | 'reveal'>('setup')
   const [mode, setMode] = useState<Mode>('similar')
   const [spyCount, setSpyCount] = useState(1)
@@ -35,9 +35,9 @@ export default function Spy({ names, onExit }: { names: string[]; onExit: () => 
       <section>
         <GameHeader title="Ai là gián điệp?" onExit={onExit} rules={RULES} />
         <div className="card focus">
-          <p>Trò này cần ít nhất 3 người có tên. Quay lại và thêm tên người chơi nhé.</p>
+          <p>Trò này cần ít nhất 3 người có tên. Vì app phải chia từ riêng cho từng người.</p>
         </div>
-        <button className="big" onClick={onExit}>Thêm người chơi</button>
+        <button className="big" onClick={onAddNames}>Thêm người chơi</button>
       </section>
     )
   }

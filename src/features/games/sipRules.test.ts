@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { RULE_CARDS, buildDeck, createGame, current, fill, isPersonal, next, played, reelTexts, type SipGame, type SipLevel } from './sipRules'
+import { RULE_CARDS, buildDeck, createGame, cardText, current, fill, isPersonal, next, played, reelTexts, type SipGame, type SipLevel } from './sipRules'
 import { REST_CARDS, SIP_CARDS, type SipCard } from './sipCards'
 
 const NAMES = ['An', 'Bình', 'Chi']
@@ -96,6 +96,21 @@ describe('Một ngụm', () => {
     expect(next(g).rule?.left).toBe(5)
     expect(next(next(g)).rule?.left).toBe(4)
     expect(played(next(g))).toBe(2)
+  })
+
+  it('chơi không nhập tên: câu nào cũng đọc được, đi hết ván, không lỗi tên', () => {
+    for (const names of [[], ['An']]) {
+      let g = createGame(names, buildDeck(40, 'fun'))
+      while (current(g)) {
+        const all = [cardText(current(g)!, g), fill(current(g)!.sip ?? '', g), g.rule?.text ?? '', ...reelTexts(g, 'fun', 30)]
+        for (const t of all) expect(t).not.toMatch(/[{}]|undefined|NaN/)
+        g = next(g)
+      }
+    }
+    const g = createGame([], [])
+    expect(fill('{A} khen {B}.', g)).toBe('Bạn khen người bên phải.')
+    expect(fill('{B} không mua thì {A} uống 1 ngụm.', g)).toBe('Người bên phải không mua thì bạn uống 1 ngụm.')
+    for (const c of SIP_CARDS.filter((x) => x.kind === 'rule')) expect(cardText(c, g)).not.toMatch(/bạn/i)
   })
 
   it('thẻ nào có {B} thì cũng có người đến lượt', () => {
