@@ -14,6 +14,8 @@ export const XP = {
   challenge: 15,
   customQuestion: 3,
   habitCheckin: 5,
+  closenessSet: 10,
+  closenessDone: 20,
 } as const
 
 export const LEVELS = [

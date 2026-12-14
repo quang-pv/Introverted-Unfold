@@ -62,6 +62,12 @@ const DEFS: Omit<Feature, 'Page'>[] = [
     ],
   },
   {
+    // Phát hành âm thầm: bật trong Quản trị khi đã dùng thử xong
+    id: 'closeness', title: '36 câu hỏi', icon: '💞', path: '/closeness', tone: 'purple', section: 'together',
+    description: 'Để hai người hiểu nhau hơn, từ nhẹ đến sâu.',
+    load: () => import('@/features/closeness/ClosenessPage'), defaultEnabled: false,
+  },
+  {
     id: 'people', title: 'Sổ người', icon: '👥', path: '/people', tone: 'blue', section: 'practice',
     description: 'Ghi nhớ điều người khác kể và chuẩn bị trước khi gặp.',
     load: () => import('@/features/people/PeoplePage'), nav: 3, defaultEnabled: false,

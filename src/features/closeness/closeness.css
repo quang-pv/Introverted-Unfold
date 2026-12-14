@@ -1,0 +1,67 @@
+/* 36 câu hỏi. Màu đổi theo chặng qua --cl / --cl-dark (đủ đậm để chữ trắng dễ đọc). */
+.cl { --cl: #23805b; --cl-dark: #17614a; }
+.cl-set2 { --cl: #b4541a; --cl-dark: #873b0e; }
+.cl-set3 { --cl: var(--purple); --cl-dark: var(--purple-dark); }
+
+.cl-lead { font-size: 1.08rem; margin: 4px 0 14px; }
+.cl-names { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.cl-names label { min-width: 0; }
+.cl-names span { display: block; margin-bottom: 4px; font-size: 0.85rem; font-weight: 700; }
+
+.cl-modes { display: flex; flex-direction: column; gap: 10px; margin: 6px 0 14px; }
+button.cl-mode {
+  display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; text-align: left;
+  background: var(--surface); color: var(--fg); font-weight: 400;
+  border: 2px solid var(--line); border-radius: 16px; box-shadow: 0 3px 0 var(--line);
+}
+button.cl-mode.on { border-color: var(--accent); background: var(--accent-bg); box-shadow: 0 3px 0 var(--accent); }
+.cl-mode-icon { font-size: 1.5rem; }
+.cl-mode b, .cl-mode .muted { display: block; line-height: 1.35; }
+
+.cl-about { margin-top: 18px; color: var(--muted); font-size: 0.92rem; }
+.cl-about summary { min-height: 44px; display: flex; align-items: center; font-weight: 700; color: var(--accent-dark); }
+.cl-about summary::before { content: '▸'; margin-right: 8px; }
+.cl-about[open] summary::before { content: '▾'; }
+.cl-about p { margin: 0 0 8px; }
+
+button.cl-center { display: block; margin: 12px auto 0; min-height: 44px; }
+p.cl-center { text-align: center; }
+
+.cl-head, .cl-progress { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.cl-head { margin-top: -8px; }
+.cl-progress { font-size: 0.92rem; }
+.cl-bar { height: 8px; margin-top: 6px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.cl-bar span { display: block; height: 100%; border-radius: 99px; background: var(--cl); transition: width 0.25s; }
+
+.cl-card {
+  display: flex; flex-direction: column; justify-content: center; min-height: min(280px, 38svh);
+  margin: 14px 0; padding: 22px 18px; border-radius: 26px; text-align: center; color: #fff;
+  background: var(--cl); box-shadow: 0 7px 0 var(--cl-dark);
+}
+.cl-who {
+  align-self: center; max-width: 100%; margin: 0 0 14px; padding: 4px 14px; border-radius: 16px;
+  background: rgba(0, 0, 0, 0.2); font-size: 0.92rem; font-weight: 700; overflow-wrap: anywhere;
+}
+.cl-text { margin: 0; font-size: clamp(1.15rem, 5.6vw, 1.4rem); font-weight: 800; line-height: 1.38; text-wrap: balance; }
+.cl-card .hint-box { margin-top: 16px; }
+.cl-card button.hint-toggle { min-height: 44px; }
+
+.cl-tip { margin: 16px 2px 0; color: var(--muted); font-size: 0.92rem; }
+.cl-tip.careful { padding: 10px 12px; border-radius: 14px; background: var(--gold-bg); color: #6b4700; }
+
+.cl-actions { display: grid; grid-template-columns: auto 1fr; gap: 10px; margin-top: 14px; }
+.cl-actions button { min-height: 52px; padding-inline: 14px; }
+
+.cl-clock { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 16px 0 0; text-align: center; }
+.cl-clock-time { font-size: 2.4rem; font-weight: 900; line-height: 1.1; font-variant-numeric: tabular-nums; }
+
+.cl-break { text-align: center; }
+.cl-break h2 { text-wrap: balance; }
+.cl-break .card { text-align: left; }
+.cl-big-icon { margin: 12px 0 4px; font-size: 3.4rem; line-height: 1.1; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .cl-card { animation: cl-in 0.25s ease-out; }
+}
+@keyframes cl-in { from { opacity: 0; transform: translateY(10px); } }
+@media (prefers-reduced-motion: reduce) { .cl-bar span { transition: none; } }
