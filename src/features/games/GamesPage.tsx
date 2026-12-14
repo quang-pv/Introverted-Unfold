@@ -65,7 +65,7 @@ export default function GamesPage() {
       <div className="card players">
         <b>Người chơi {names.length > 0 && `(${names.length})`}</b>
         <form className="inline" onSubmit={addName}>
-          <input placeholder="Tên, hoặc nhiều tên: An, Bình, Chi" value={draft} onChange={(e) => setDraft(e.target.value)} />
+          <input autoCorrect="off" spellCheck={false} placeholder="Tên, hoặc nhiều tên: An, Bình, Chi" value={draft} onChange={(e) => setDraft(e.target.value)} />
           <button type="submit">Thêm</button>
         </form>
         {names.length > 0 ? (

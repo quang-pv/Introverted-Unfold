@@ -151,7 +151,7 @@ export default function Picker({ names, onNames, onExit }: {
         {bulk ? (
           <form className="bulk-form" onSubmit={(e) => { e.preventDefault(); addMany(draft) }}>
             <textarea
-              autoFocus
+              autoFocus autoCorrect="off" spellCheck={false}
               rows={5}
               placeholder={'Mỗi dòng một tên, hoặc cách nhau bằng dấu phẩy\nVí dụ: An, Bình, Chi, Dũng'}
               value={draft}
@@ -167,7 +167,7 @@ export default function Picker({ names, onNames, onExit }: {
         ) : (
           <>
             <form className="inline" onSubmit={(e) => { e.preventDefault(); addMany(draft) }}>
-              <input placeholder="Tên (hoặc An, Bình, Chi…)" value={draft} onChange={(e) => setDraft(e.target.value)} enterKeyHint="done" />
+              <input autoCorrect="off" spellCheck={false} placeholder="Tên (hoặc An, Bình, Chi…)" value={draft} onChange={(e) => setDraft(e.target.value)} enterKeyHint="done" />
               <button type="submit">Thêm</button>
             </form>
             <button className="link bulk-open" onClick={() => setBulk(true)}>📋 Dán cả danh sách</button>
