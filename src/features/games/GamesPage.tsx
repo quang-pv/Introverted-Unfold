@@ -6,11 +6,12 @@ import PromptGame from './PromptGame'
 import Spy from './Spy'
 import Scale from './Scale'
 import Picker from './Picker'
+import Sip from './Sip'
 import { mergeNames } from './names'
 
 const NAMES_KEY = 'noi-chuyen.group-names'
 
-type GameId = 'talk' | 'spy' | 'mostLikely' | 'wouldRather' | 'sync' | 'scale' | 'picker'
+type GameId = 'talk' | 'spy' | 'mostLikely' | 'wouldRather' | 'sync' | 'scale' | 'picker' | 'sip'
 
 const GAMES: { id: GameId; icon: string; name: string; desc: string; players: string; minNames?: number; tone: string }[] = [
   { id: 'picker', icon: '🎡', name: 'Vòng quay may mắn', desc: 'Quay bánh xe tên để chọn ai làm trước, hoặc xếp thứ tự cả nhóm.', players: '2+ người có tên · 1 phút', tone: 'orange' },
@@ -20,6 +21,7 @@ const GAMES: { id: GameId; icon: string; name: string; desc: string; players: st
   { id: 'sync', icon: '🙌', name: 'Đồng điệu', desc: 'Cùng nói một đáp án, xem ai nghĩ giống ai.', players: '2+ người · 5 phút', tone: 'green' },
   { id: 'spy', icon: '🕵️', name: 'Ai là gián điệp?', desc: 'Một người có từ khác. Gợi ý khéo, tìm ra họ.', players: '3+ người có tên · 10 phút', minNames: 3, tone: 'purple' },
   { id: 'scale', icon: '🌡️', name: 'Thang đo', desc: 'Đoán số bí mật từ một ví dụ. Cả nhóm cùng đội.', players: '2+ người · 10 phút', tone: 'orange' },
+  { id: 'sip', icon: '🍻', name: 'Một ngụm', desc: 'Rút thẻ, làm theo, ai thua uống một ngụm. Uống gì cũng được.', players: '18+ · 3+ người có tên · 20 phút', minNames: 3, tone: 'purple' },
 ]
 
 function loadNames(): string[] {
@@ -55,6 +57,7 @@ export default function GamesPage() {
   if (game === 'talk') return <TalkCards names={names} onExit={exit} />
   if (game === 'spy') return <Spy names={names} onExit={exit} />
   if (game === 'scale') return <Scale names={names} onExit={exit} />
+  if (game === 'sip') return <Sip names={names} onExit={exit} />
   if (game === 'picker') return <Picker names={names} onNames={saveNames} onExit={exit} />
   if (game) return <PromptGame key={game} kind={game} onExit={exit} />
 

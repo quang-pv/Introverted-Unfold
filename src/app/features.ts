@@ -38,7 +38,7 @@ const DEFS: Omit<Feature, 'Page'>[] = [
   },
   {
     id: 'games', title: 'Trò chơi nhóm', short: 'Trò chơi', icon: '🎲', path: '/games', tone: 'orange', section: 'together',
-    description: '6 trò phá băng khi ngồi cùng nhau.',
+    description: '8 trò phá băng khi ngồi cùng nhau.',
     load: () => import('@/features/games/GamesPage'), nav: 1,
   },
   {

@@ -130,3 +130,35 @@ button:disabled { opacity: 0.5; }
 .bulk-form textarea { width: 100%; box-sizing: border-box; font: inherit; border-radius: 14px; border: 2px solid var(--line); padding: 10px 12px; resize: vertical; }
 .bulk-actions { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; margin-top: 8px; }
 .bulk-actions .big { margin: 0; }
+
+/* Một ngụm */
+.deal.rest { background: linear-gradient(150deg, #2b7fc4, #56aee8); box-shadow: 0 8px 0 #1f5f95; }
+.deal.sip { padding: 22px 18px; min-height: 240px; margin: 10px 0 12px; }
+.deal-text, .versus .side { overflow-wrap: anywhere; }
+.sip-lengths { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.sip-count { margin: 0; }
+.sip-rule {
+  margin: 10px 0 0; padding: 10px 14px; border-radius: 14px; line-height: 1.4;
+  background: var(--accent-bg); border: 2px solid var(--line); overflow-wrap: anywhere;
+}
+.sip-rule b { white-space: nowrap; color: var(--accent-dark); }
+.sip-timer {
+  align-self: center; margin-top: 16px; min-height: 48px; padding: 0 20px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.24); color: #fff; font-weight: 800; font-variant-numeric: tabular-nums; box-shadow: none;
+}
+.sip-timer.on { background: #fff; color: #29273a; font-size: 1.3rem; }
+.sip-change { margin-top: 14px; }
+/* Đang quay: nền tối cố định, không nháy màu. Chữ chạy dọc, mờ dần ở mép trên và dưới. */
+.sip-reel { background: linear-gradient(150deg, #3d3b52, #5a5775); box-shadow: 0 8px 0 #29273a; animation: none; cursor: pointer; }
+.sip-window {
+  --cell: 5.4rem; height: 12rem; overflow: hidden;
+  -webkit-mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent);
+  mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent);
+}
+.sip-strip { padding-top: calc((12rem - var(--cell)) / 2); animation: sip-spin cubic-bezier(0.12, 0.7, 0.15, 1) both; will-change: transform; }
+.sip-cell { height: var(--cell); display: grid; place-items: center; }
+.sip-cell span {
+  font-size: 1.15rem; font-weight: 800; line-height: 1.35; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden;
+}
+@keyframes sip-spin { to { transform: translateY(calc(var(--cell) * var(--steps) * -1)); } }
